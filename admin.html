@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PLANORA ADMIN — Private Platform Control</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            canvas: '#FAFAFA',
+            surface: '#FFFFFF',
+            ink: '#18181B',
+            muted: '#52525B',
+            border: '#E4E4E7',
+            accent: '#1E3A5F'
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { background-color: #FAFAFA; color: #18181B; font-family: 'Inter', sans-serif; }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <div id="admin-root"></div>
+
+  <script>
+    // =========================================================================
+    // 1. SUPABASE CONFIGURATION
+    // =========================================================================
+    const SUPABASE_URL = 'https://rxqntupwrdnnmxhshoiu.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_Y-dB99tSHH1NgU9h15nHpQ_aK-4r__y';
+
+    const isConfigured = SUPABASE_URL.startsWith('https://') && SUPABASE_ANON_KEY.length > 20;
+    const sb = isConfigured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+    // =========================================================================
+    // 2. ADMIN APPLICATION STATE
+    // =========================================================================
+    const state = {
+      adminUser: null,
+      adminProfile: null,
+      authError: '',
+      tab: 'overview', // 'overview' | 'courses' | 'editor' | 'users' | 'cms'
+      mobileNavOpen: false,
+
+      // Database Collections
+      courses: [],
+      categories: [],
+      users: [],
+      lessonProgress: [],
+      enrollments: [],
+      siteSettings: {
+        hero_headline: 'Master Architectural Design, One Lesson at a Time.',
+        hero_subheadline: 'Planora provides practical Archicad tutorials to help learners improve their architectural drawing and design skills.',
+        about_title: 'Precision Architectural Education',
+        about_content: '',
+        contact_email: '',
+        contact_phone: '',
+        contact_address: ''
+      },
+
+      // Course Editor State
+      editingCourseId: null,
+      editor: {
+        title: '',
+        short_description: '',
+        full_description: '',
+        category_id: '',
+        level: 'Beginner',
+        instructor_name: 'Planora Studio',
+        instructor_bio: 'Senior BIM & Archicad Architect',
+        thumbnail_url: '',
+        is_featured: false,
+        is_free: true,
+        base_price_usd: 0,
+        objectives_text: '',
+        lessons: []
+      },
+      thumbUploading: false,
+      savingCourse: false,
+      editorNotice: '',
+      editorError: '',
+
+      // User Search
+      userSearch: ''
+    };
+
+    // =========================================================================
+    // 3. AUTHENTICATION & STRICT ADMIN ROLE VERIFICATION (WITH DIAGNOSTICS)
+    // =========================================================================
+    async function initAdmin() {
+      if (!sb) {
+        render();
+        return;
+      }
+
+      const { data: { user } } = await sb.auth.getUser();
+      if (user) {
+        await verifyAndLoadAdmin(user);
+      } else {
+        render();
+      }
+    }
+
+    async function verifyAndLoadAdmin(user) {
+      const { data: profile, error } = await sb
+        .from('profiles')
+        .select('*')
+        .eq('id', user.id)
+        .maybeSingle();
+
+      if (error) {
+        await sb.auth.signOut();
+        state.adminUser = null;
+        state.adminProfile = null;
+        state.authError = `Database Error (${error.code || 'ERR'}): ${error.message}`;
+        render();
+        return;
+      }
+
+      if (!profile) {
+        await sb.auth.signOut();
+        state.adminUser = null;
+        state.adminProfile = null;
+        state.authError = `No profile row found for user ID ${user.id} (${user.email}).`;
+        render();
+        return;
+      }
+
+      if (profile.role !== 'admin' || !profile.is_active) {
+        await sb.auth.signOut();
+        state.adminUser = null;
+        state.adminProfile = null;
+        state.authError = `Access Denied: Current role is "${profile.role}" (active: ${profile.is_active}).`;
+        render();
+        return;
+      }
+
+      state.adminUser = user;
+      state.adminProfile = profile;
+      state.authError = '';
+      await refreshAllData();
+      render();
+    }
+
+    async function handleAdminLogin(e) {
+      e.preventDefault();
+      if (!sb) return;
+      const email = document.getElementById('admin-email').value.trim();
+      const password = document.getElementById('admin-pass').value;
+
+      state.authError = '';
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+
+      if (error) {
+        state.authError = error.message;
+        render();
+        return;
+      }
+
+      if (data.user) {
+        await verifyAndLoadAdmin(data.user);
+      }
+    }
+
+    async function handleAdminLogout() {
+      if (sb) await sb.auth.signOut();
+      state.adminUser = null;
+      state.adminProfile = null;
+      render();
+    }
+
+    // =========================================================================
+    // 4. LOAD ALL PLATFORM DATA FROM SUPABASE
+    // =========================================================================
+    async function refreshAllData() {
+      if (!sb) return;
+
+      const [
+        { data: courses },
+        { data: categories },
+        { data: profiles },
+        { data: progress },
+        { data: enrollments },
+        { data: settings }
+      ] = await Promise.all([
+        sb.from('courses').select('*, categories(name), lessons(*)').order('created_at', { ascending: false }),
+        sb.from('categories').select('*').order('sort_order', { ascending: true }),
+        sb.from('profiles').select('*').order('created_at', { ascending: false }),
+        sb.from('lesson_progress').select('user_id, lesson_id, is_completed'),
+        sb.from('enrollments').select('user_id, course_id'),
+        sb.from('site_settings').select('*').eq('id', 1).single()
+      ]);
+
+      state.courses = (courses || []).map((c) => ({
+        ...c,
+        lessons: (c.lessons || []).sort((a, b) => a.position - b.position)
+      }));
+      state.categories = categories || [];
+      state.users = profiles || [];
+      state.lessonProgress = progress || [];
+      state.enrollments = enrollments || [];
+      if (settings) state.siteSettings = settings;
+    }
+
+    // =========================================================================
+    // 5. COURSE EDITOR & REAL VIDEO FILE UPLOAD HANDLERS
+    // =========================================================================
+    function openNewCourseEditor() {
+      state.editingCourseId = null;
+      state.editorNotice = '';
+      state.editorError = '';
+      state.editor = {
+        title: '',
+        short_description: '',
+        full_description: '',
+        category_id: state.categories[0]?.id || '',
+        level: 'Beginner',
+        instructor_name: state.adminProfile?.full_name || 'Planora Studio',
+        instructor_bio: 'Senior BIM & Archicad Architect',
+        thumbnail_url: '',
+        is_featured: false,
+        is_free: true,
+        base_price_usd: 0,
+        objectives_text: '',
+        lessons: [
+          {
+            title: '',
+            description: '',
+            video_url: '',
+            video_storage_path: '',
+            duration_seconds: 0,
+            position: 1,
+            uploading: false,
+            progress: 0,
+            error: ''
+          }
+        ]
+      };
+      state.tab = 'editor';
+      render();
+    }
+
+    function openEditCourseEditor(courseId) {
+      const course = state.courses.find((c) => c.id === courseId);
+      if (!course) return;
+
+      state.editingCourseId = course.id;
+      state.editorNotice = '';
+      state.editorError = '';
+      state.editor = {
+        title: course.title,
+        short_description: course.short_description,
+        full_description: course.full_description,
+        category_id: course.category_id || state.categories[0]?.id || '',
+        level: course.level,
+        instructor_name: course.instructor_name,
+        instructor_bio: course.instructor_bio || 'Senior BIM & Archicad Architect',
+        thumbnail_url: course.thumbnail_url || '',
+        is_featured: course.is_featured,
+        is_free: course.is_free,
+        base_price_usd: course.base_price_usd || 0,
+        objectives_text: (course.learning_objectives || []).join('\n'),
+        lessons: (course.lessons || []).map((l) => ({
+          id: l.id,
+          title: l.title,
+          description: l.description || '',
+          video_url: l.video_url || '',
+          video_storage_path: l.video_storage_path || '',
+          duration_seconds: l.duration_seconds || 0,
+          position: l.position,
+          uploading: false,
+          progress: 100,
+          error: ''
+        }))
+      };
+      state.tab = 'editor';
+      render();
+    }
+
+    async function handleThumbnailUpload(input) {
+      const file = input.files?.[0];
+      if (!file || !sb) return;
+
+      if (!file.type.startsWith('image/')) {
+        state.editorError = 'Please select a valid image file (JPG, PNG, or WebP).';
+        render();
+        return;
+      }
+
+      state.thumbUploading = true;
+      state.editorError = '';
+      render();
+
+      const ext = file.name.split('.').pop();
+      const path = `thumbnails/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+
+      const { error } = await sb.storage
+        .from('course-thumbnails')
+        .upload(path, file, { upsert: true });
+
+      if (error) {
+        state.editorError = `Thumbnail upload failed: ${error.message}`;
+        state.thumbUploading = false;
+        render();
+        return;
+      }
+
+      const { data } = sb.storage.from('course-thumbnails').getPublicUrl(path);
+      state.editor.thumbnail_url = data.publicUrl;
+      state.thumbUploading = false;
+      render();
+    }
+
+    function detectVideoDuration(file) {
+      return new Promise((resolve) => {
+        const video = document.createElement('video');
+        video.preload = 'metadata';
+        video.onloadedmetadata = () => {
+          window.URL.revokeObjectURL(video.src);
+          resolve(Math.round(video.duration) || 0);
+        };
+        video.onerror = () => resolve(0);
+        video.src = URL.createObjectURL(file);
+      });
+    }
+
+    async function handleLessonVideoUpload(index, input) {
+      const file = input.files?.[0];
+      if (!file || !sb) return;
+
+      const lesson = state.editor.lessons[index];
+      if (!file.type.startsWith('video/')) {
+        lesson.error = 'Invalid format. Please upload MP4, WebM, or MOV video files.';
+        render();
+        return;
+      }
+
+      const detectedSeconds = await detectVideoDuration(file);
+      lesson.duration_seconds = detectedSeconds || lesson.duration_seconds;
+      lesson.uploading = true;
+      lesson.progress = 0;
+      lesson.error = '';
+      render();
+
+      try {
+        const { data: { session } } = await sb.auth.getSession();
+        if (!session?.access_token) {
+          throw new Error('Admin session expired. Please log in again.');
+        }
+
+        const ext = file.name.split('.').pop();
+        const storagePath = `lessons/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+        const uploadUrl = `${SUPABASE_URL}/storage/v1/object/lesson-videos/${storagePath}`;
+
+        await new Promise((resolve, reject) => {
+          const xhr = new XMLHttpRequest();
+          xhr.open('POST', uploadUrl, true);
+          xhr.setRequestHeader('Authorization', `Bearer ${session.access_token}`);
+          xhr.setRequestHeader('x-upsert', 'true');
+
+          xhr.upload.onprogress = (ev) => {
+            if (ev.lengthComputable) {
+              lesson.progress = Math.round((ev.loaded / ev.total) * 100);
+              const bar = document.getElementById(`progress-bar-${index}`);
+              const label = document.getElementById(`progress-label-${index}`);
+              if (bar) bar.style.width = `${lesson.progress}%`;
+              if (label) label.textContent = `${lesson.progress}%`;
+            }
+          };
+
+          xhr.onload = () => {
+            if (xhr.status >= 200 && xhr.status < 300) resolve();
+            else reject(new Error(`Upload failed (${xhr.status}): ${xhr.responseText}`));
+          };
+
+          xhr.onerror = () => reject(new Error('Network interruption during video upload.'));
+          xhr.send(file);
+        });
+
+        const { data: pub } = sb.storage.from('lesson-videos').getPublicUrl(storagePath);
+        lesson.video_storage_path = storagePath;
+        lesson.video_url = pub.publicUrl;
+        lesson.uploading = false;
+        lesson.progress = 100;
+        render();
+      } catch (err) {
+        lesson.uploading = false;
+        lesson.error = err.message || 'Video upload failed.';
+        render();
+      }
+    }
+
+    function addLessonSlot() {
+      state.editor.lessons.push({
+        title: '',
+        description: '',
+        video_url: '',
+        video_storage_path: '',
+        duration_seconds: 0,
+        position: state.editor.lessons.length + 1,
+        uploading: false,
+        progress: 0,
+        error: ''
+      });
+      render();
+    }
+
+    function moveLessonSlot(index, dir) {
+      const target = index + dir;
+      const arr = state.editor.lessons;
+      if (target < 0 || target >= arr.length) return;
+      const [item] = arr.splice(index, 1);
+      arr.splice(target, 0, item);
+      arr.forEach((l, i) => (l.position = i + 1));
+      render();
+    }
+
+    function removeLessonSlot(index) {
+      state.editor.lessons.splice(index, 1);
+      state.editor.lessons.forEach((l, i) => (l.position = i + 1));
+      render();
+    }
+
+    function slugify(str) {
+      return str
+        .toLowerCase()
+        .trim()
+        .replace(/[^\w\s-]/g, '')
+        .replace(/[\s_-]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+    }
+
+    async function saveCourse(publishStatus) {
+      const ed = state.editor;
+      if (!ed.title.trim() || !ed.short_description.trim()) {
+        state.editorError = 'Course Title and Short Description are required.';
+        render();
+        return;
+      }
+      if (ed.lessons.some((l) => l.uploading)) {
+        state.editorError = 'Please wait until all active video uploads finish.';
+        render();
+        return;
+      }
+
+      state.savingCourse = true;
+      state.editorError = '';
+      render();
+
+      const objectives = ed.objectives_text
+        .split('\n')
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      const payload = {
+        title: ed.title.trim(),
+        short_description: ed.short_description.trim(),
+        full_description: ed.full_description.trim() || ed.short_description.trim(),
+        category_id: ed.category_id || null,
+        level: ed.level,
+        instructor_name: ed.instructor_name.trim(),
+        instructor_bio: ed.instructor_bio.trim(),
+        thumbnail_url: ed.thumbnail_url || null,
+        learning_objectives: objectives,
+        is_published: publishStatus,
+        is_featured: ed.is_featured,
+        is_free: ed.is_free,
+        base_price_usd: Number(ed.base_price_usd) || 0,
+        updated_at: new Date().toISOString()
+      };
+
+      let courseId = state.editingCourseId;
+
+      if (courseId) {
+        const { error } = await sb.from('courses').update(payload).eq('id', courseId);
+        if (error) {
+          state.editorError = error.message;
+          state.savingCourse = false;
+          render();
+          return;
+        }
+      } else {
+        payload.slug = `${slugify(ed.title)}-${Date.now().toString().slice(-4)}`;
+        const { data, error } = await sb.from('courses').insert(payload).select('id').single();
+        if (error || !data) {
+          state.editorError = error?.message || 'Could not create course.';
+          state.savingCourse = false;
+          render();
+          return;
+        }
+        courseId = data.id;
+      }
+
+      // Synchronize lessons
+      if (state.editingCourseId) {
+        const keepIds = ed.lessons.map((l) => l.id).filter(Boolean);
+        if (keepIds.length > 0) {
+          await sb.from('lessons').delete().eq('course_id', courseId).not('id', 'in', `(${keepIds.join(',')})`);
+        } else {
+          await sb.from('lessons').delete().eq('course_id', courseId);
+        }
+      }
+
+      for (let i = 0; i < ed.lessons.length; i++) {
+        const l = ed.lessons[i];
+        if (!l.title.trim()) continue;
+        const lessonRow = {
+          course_id: courseId,
+          title: l.title.trim(),
+          description: l.description.trim(),
+          video_url: l.video_url || null,
+          video_storage_path: l.video_storage_path || null,
+          duration_seconds: l.duration_seconds || 0,
+          position: i + 1
+        };
+
+        if (l.id) {
+          await sb.from('lessons').update(lessonRow).eq('id', l.id);
+        } else {
+          await sb.from('lessons').insert(lessonRow);
+        }
+      }
+
+      state.savingCourse = false;
+      await refreshAllData();
+      state.tab = 'courses';
+      render();
+    }
+
+    async function toggleCoursePublish(courseId, currentStatus) {
+      await sb.from('courses').update({ is_published: !currentStatus }).eq('id', courseId);
+      await refreshAllData();
+      render();
+    }
+
+    async function deleteCourse(courseId, title) {
+      if (!confirm(`Permanently delete "${title}" and all attached lessons?`)) return;
+      await sb.from('courses').delete().eq('id', courseId);
+      await refreshAllData();
+      render();
+    }
+
+    // =========================================================================
+    // 6. USER & CMS MANAGEMENT HANDLERS
+    // =========================================================================
+    async function toggleUserActive(userId, currentActive) {
+      await sb.from('profiles').update({ is_active: !currentActive }).eq('id', userId);
+      await refreshAllData();
+      render();
+    }
+
+    async function saveSiteSettings(e) {
+      e.preventDefault();
+      const { error } = await sb
+        .from('site_settings')
+        .update({
+          hero_headline: state.siteSettings.hero_headline,
+          hero_subheadline: state.siteSettings.hero_subheadline,
+          about_title: state.siteSettings.about_title,
+          about_content: state.siteSettings.about_content,
+          contact_email: state.siteSettings.contact_email,
+          contact_phone: state.siteSettings.contact_phone,
+          contact_address: state.siteSettings.contact_address,
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', 1);
+
+      const banner = document.getElementById('cms-saved-msg');
+      if (banner) {
+        banner.textContent = error ? `Error: ${error.message}` : 'Public website content updated.';
+        banner.classList.remove('hidden');
+      }
+    }
+
+    async function addNewCategory() {
+      const input = document.getElementById('new-cat-name');
+      const name = input?.value.trim();
+      if (!name) return;
+
+      await sb.from('categories').insert({
+        name,
+        slug: slugify(name),
+        sort_order: state.categories.length + 1
+      });
+      await refreshAllData();
+      render();
+    }
+
+    async function deleteCategory(id) {
+      if (!confirm('Remove this category?')) return;
+      await sb.from('categories').delete().eq('id', id);
+      await refreshAllData();
+      render();
+    }
+
+    // =========================================================================
+    // 7. RENDER VIEWS
+    // =========================================================================
+    function render() {
+      const root = document.getElementById('admin-root');
+
+      if (!isConfigured) {
+        root.innerHTML = `
+          <div class="mx-auto flex min-h-screen max-w-lg flex-col justify-center px-4">
+            <div class="border border-border bg-surface p-8 space-y-4">
+              <p class="font-mono text-xs uppercase text-accent">Configuration Required</p>
+              <h1 class="text-xl font-semibold text-ink">Connect Supabase Anon Key</h1>
+              <p class="text-xs leading-relaxed text-muted">
+                Open <strong>admin.html</strong> in Spck Editor and replace <code>PASTE_YOUR_SUPABASE_ANON_KEY_HERE</code> with your Supabase publishable / anon key.
+              </p>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (!state.adminUser) {
+        root.innerHTML = renderAdminLoginView();
+        return;
+      }
+
+      root.innerHTML = `
+        <div class="min-h-screen flex flex-col md:flex-row">
+          <!-- PRIVATE ADMIN SIDEBAR -->
+          <aside class="w-full md:w-64 bg-ink text-white flex flex-col justify-between shrink-0">
+            <div>
+              <div class="flex items-center justify-between border-b border-zinc-800 px-5 py-4">
+                <div>
+                  <span class="block text-sm font-semibold tracking-widest uppercase">Planora Admin</span>
+                  <span class="block font-mono text-[10px] text-zinc-400">PRIVATE CONTROL PANEL</span>
+                </div>
+                <button onclick="state.mobileNavOpen = !state.mobileNavOpen; render()" class="md:hidden border border-zinc-700 px-2 py-1 font-mono text-xs">
+                  MENU
+                </button>
+              </div>
+
+              <nav class="${state.mobileNavOpen ? 'block' : 'hidden'} md:block p-3 space-y-1 text-xs font-medium">
+                <button onclick="state.tab='overview'; state.mobileNavOpen=false; render()" class="w-full text-left px-3 py-2.5 ${state.tab === 'overview' ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:text-white'}">
+                  Dashboard Overview
+                </button>
+                <button onclick="state.tab='courses'; state.mobileNavOpen=false; render()" class="w-full text-left px-3 py-2.5 ${state.tab === 'courses' ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:text-white'}">
+                  Manage Courses (${state.courses.length})
+                </button>
+                <button onclick="openNewCourseEditor(); state.mobileNavOpen=false" class="w-full text-left px-3 py-2.5 ${state.tab === 'editor' && !state.editingCourseId ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:text-white'}">
+                  + Create Course & Upload Videos
+                </button>
+                <button onclick="state.tab='users'; state.mobileNavOpen=false; render()" class="w-full text-left px-3 py-2.5 ${state.tab === 'users' ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:text-white'}">
+                  User Management (${state.users.length})
+                </button>
+                <button onclick="state.tab='cms'; state.mobileNavOpen=false; render()" class="w-full text-left px-3 py-2.5 ${state.tab === 'cms' ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:text-white'}">
+                  Website Content & Categories
+                </button>
+              </nav>
+            </div>
+
+            <div class="hidden md:block border-t border-zinc-800 p-4 space-y-3 text-xs">
+              <div class="text-zinc-400 truncate">Admin: <strong class="text-white">${state.adminProfile?.email}</strong></div>
+              <div class="flex flex-col gap-2">
+                <a href="index.html" target="_blank" class="border border-zinc-700 py-2 text-center text-zinc-200 hover:bg-zinc-800">Open Customer Website &nearr;</a>
+                <button onclick="handleAdminLogout()" class="text-left text-zinc-400 hover:text-white pt-1">Sign Out</button>
+              </div>
+            </div>
+          </aside>
+
+          <!-- MAIN WORKSPACE -->
+          <main class="flex-1 p-5 sm:p-8 lg:p-10 max-w-6xl">
+            ${state.tab === 'overview' ? renderOverviewTab() : ''}
+            ${state.tab === 'courses' ? renderCoursesTab() : ''}
+            ${state.tab === 'editor' ? renderEditorTab() : ''}
+            ${state.tab === 'users' ? renderUsersTab() : ''}
+            ${state.tab === 'cms' ? renderCmsTab() : ''}
+          </main>
+        </div>
+      `;
+    }
+
+    function renderAdminLoginView() {
+      return `
+        <div class="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4">
+          <div class="border border-border bg-surface p-8 space-y-6">
+            <div>
+              <p class="font-mono text-xs uppercase text-accent">Restricted Access</p>
+              <h1 class="mt-1 text-2xl font-semibold text-ink">Planora Admin Login</h1>
+              <p class="mt-1 text-xs text-muted">Authorized platform administrators only.</p>
+            </div>
+
+            ${state.authError ? `<div class="border border-red-300 bg-red-50 p-3 text-xs text-red-800 break-words">${state.authError}</div>` : ''}
+
+            <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+              <div>
+                <label class="block text-xs font-medium text-ink mb-1">Admin Email</label>
+                <input id="admin-email" type="email" required class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-ink mb-1">Password</label>
+                <input id="admin-pass" type="password" required class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none" />
+              </div>
+              <button type="submit" class="w-full bg-ink py-2.5 text-xs font-medium uppercase tracking-wider text-white hover:bg-accent">
+                Authenticate Admin Session
+              </button>
+            </form>
+
+            <div class="border-t border-border pt-4 text-center">
+              <a href="index.html" class="text-xs text-muted hover:text-ink">&larr; Return to Public Website</a>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderOverviewTab() {
+      const publishedCount = state.courses.filter((c) => c.is_published).length;
+      const totalLessons = state.courses.reduce((sum, c) => sum + (c.lessons?.length || 0), 0);
+      const totalViews = state.courses.reduce((sum, c) => sum + (c.total_views || 0), 0);
+      const activeLearners = new Set(state.enrollments.map((e) => e.user_id)).size;
+
+      const kpis = [
+        { label: 'Total Registered Users', value: state.users.length },
+        { label: 'Published Courses', value: publishedCount },
+        { label: 'Total Uploaded Lessons', value: totalLessons },
+        { label: 'Total Video Views', value: totalViews },
+        { label: 'Total Active Learners', value: activeLearners }
+      ];
+
+      const maxViews = Math.max(...state.courses.map((c) => c.total_views || 1), 1);
+
+      return `
+        <div class="space-y-8">
+          <div class="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-5">
+            <div>
+              <h1 class="text-2xl font-semibold text-ink">Dashboard Overview</h1>
+              <p class="text-xs text-muted mt-1">Live platform statistics synchronized with Supabase.</p>
+            </div>
+            <button onclick="openNewCourseEditor()" class="bg-ink px-4 py-2.5 text-xs font-medium text-white hover:bg-accent">
+              + Add New Course
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            ${kpis.map((k) => `
+              <div class="border border-border bg-surface p-5">
+                <p class="text-xs text-muted">${k.label}</p>
+                <p class="mt-2 font-mono text-2xl font-semibold text-ink">${k.value}</p>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="border border-border bg-surface p-6 space-y-4">
+            <h2 class="text-sm font-semibold text-ink">Course Views & Engagement</h2>
+            <div class="space-y-3">
+              ${state.courses.map((c) => {
+                const pct = Math.round(((c.total_views || 0) / maxViews) * 100);
+                return `
+                  <div class="space-y-1">
+                    <div class="flex justify-between text-xs">
+                      <span class="font-medium text-ink">${c.title} ${!c.is_published ? '<span class="font-mono text-amber-700">(Draft)</span>' : ''}</span>
+                      <span class="font-mono text-muted">${c.total_views || 0} views</span>
+                    </div>
+                    <div class="h-2 w-full bg-zinc-100"><div class="h-full bg-accent" style="width:${pct}%"></div></div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCoursesTab() {
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
+            <div>
+              <h1 class="text-2xl font-semibold text-ink">Course Management</h1>
+              <p class="text-xs text-muted mt-1">Create, edit, publish/unpublish, or remove courses (including demonstration sample courses).</p>
+            </div>
+            <button onclick="openNewCourseEditor()" class="bg-ink px-4 py-2 text-xs font-medium text-white hover:bg-accent">
+              + Add New Course
+            </button>
+          </div>
+
+          <div class="overflow-x-auto border border-border bg-surface">
+            <table class="w-full text-left text-xs">
+              <thead class="border-b border-border bg-canvas font-mono uppercase text-muted">
+                <tr>
+                  <th class="p-3.5">Course Title</th>
+                  <th class="p-3.5">Category</th>
+                  <th class="p-3.5">Lessons</th>
+                  <th class="p-3.5">Status</th>
+                  <th class="p-3.5 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border">
+                ${state.courses.map((c) => `
+                  <tr>
+                    <td class="p-3.5 font-medium text-ink">
+                      ${c.title}
+                      ${c.is_sample ? '<span class="ml-2 bg-amber-100 px-1.5 py-0.5 font-mono text-[10px] text-amber-900">SAMPLE</span>' : ''}
+                    </td>
+                    <td class="p-3.5 text-muted">${c.categories?.name || '-'}</td>
+                    <td class="p-3.5 font-mono">${c.lessons?.length || 0}</td>
+                    <td class="p-3.5">
+                      <span class="px-2 py-0.5 font-mono text-[11px] ${c.is_published ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-zinc-100 text-zinc-700 border border-zinc-300'}">
+                        ${c.is_published ? 'Published' : 'Draft'}
+                      </span>
+                    </td>
+                    <td class="p-3.5 text-right space-x-1.5 whitespace-nowrap">
+                      <button onclick="toggleCoursePublish('${c.id}', ${c.is_published})" class="border border-border px-2.5 py-1 text-ink hover:bg-canvas">
+                        ${c.is_published ? 'Unpublish' : 'Publish'}
+                      </button>
+                      <button onclick="openEditCourseEditor('${c.id}')" class="border border-border px-2.5 py-1 text-ink hover:bg-canvas">
+                        Edit / Upload Videos
+                      </button>
+                      <button onclick="deleteCourse('${c.id}', '${c.title.replace(/'/g, "\\'")}')" class="border border-red-200 px-2.5 py-1 text-red-700 hover:bg-red-50">
+                        Delete
+                      </button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderEditorTab() {
+      const ed = state.editor;
+      return `
+        <div class="space-y-8">
+          <div class="flex items-center justify-between border-b border-border pb-4">
+            <div>
+              <h1 class="text-2xl font-semibold text-ink">${state.editingCourseId ? 'Edit Course & Manage Lessons' : 'Create New Archicad Course'}</h1>
+              <p class="text-xs text-muted mt-1">Upload course cover image and individual MP4/WebM/MOV video lessons.</p>
+            </div>
+            <button onclick="state.tab='courses'; render()" class="text-xs font-mono text-muted hover:text-ink">&larr; BACK TO COURSES</button>
+          </div>
+
+          ${state.editorError ? `<div class="border border-red-300 bg-red-50 p-4 text-xs text-red-800">${state.editorError}</div>` : ''}
+
+          <!-- 1. COURSE METADATA -->
+          <section class="border border-border bg-surface p-6 space-y-4">
+            <h2 class="text-sm font-semibold text-ink">1. Course Information</h2>
+
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-medium text-ink mb-1">Course Title *</label>
+                <input type="text" value="${ed.title}" oninput="state.editor.title=this.value"
+                       placeholder="e.g. Archicad 27 Complete Residential BIM Workflow"
+                       class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium text-ink mb-1">Category</label>
+                <select onchange="state.editor.category_id=this.value" class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink">
+                  ${state.categories.map((cat) => `<option value="${cat.id}" ${ed.category_id === cat.id ? 'selected' : ''}>${cat.name}</option>`).join('')}
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium text-ink mb-1">Difficulty Level</label>
+                <select onchange="state.editor.level=this.value" class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink">
+                  <option value="Beginner" ${ed.level === 'Beginner' ? 'selected' : ''}>Beginner</option>
+                  <option value="Intermediate" ${ed.level === 'Intermediate' ? 'selected' : ''}>Intermediate</option>
+                  <option value="Advanced" ${ed.level === 'Advanced' ? 'selected' : ''}>Advanced</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium text-ink mb-1">Instructor Name</label>
+                <input type="text" value="${ed.instructor_name}" oninput="state.editor.instructor_name=this.value"
+                       class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink" />
+              </div>
+
+              <div class="flex items-center gap-2 pt-5">
+                <input id="ed-featured" type="checkbox" ${ed.is_featured ? 'checked' : ''} onchange="state.editor.is_featured=this.checked" />
+                <label for="ed-featured" class="text-xs font-medium text-ink">Feature on Public Homepage</label>
+              </div>
+
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-medium text-ink mb-1">Short Description *</label>
+                <input type="text" value="${ed.short_description}" oninput="state.editor.short_description=this.value"
+                       class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink" />
+              </div>
+
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-medium text-ink mb-1">Full Description</label>
+                <textarea rows="3" oninput="state.editor.full_description=this.value"
+                          class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink">${ed.full_description}</textarea>
+              </div>
+
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-medium text-ink mb-1">Learning Objectives (One per line)</label>
+                <textarea rows="3" oninput="state.editor.objectives_text=this.value"
+                          placeholder="Configure story heights and structural grids&#10;Create custom composite wall assemblies"
+                          class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink">${ed.objectives_text}</textarea>
+              </div>
+            </div>
+
+            <!-- Course Thumbnail Upload -->
+            <div class="pt-3 border-t border-border">
+              <label class="block text-xs font-medium text-ink mb-2">Course Thumbnail Image</label>
+              <div class="flex flex-wrap items-center gap-4">
+                <label class="cursor-pointer border border-ink bg-canvas px-4 py-2 text-xs font-medium text-ink hover:bg-zinc-100">
+                  ${state.thumbUploading ? 'Uploading Thumbnail...' : 'Select & Upload Thumbnail'}
+                  <input type="file" accept="image/*" class="hidden" onchange="handleThumbnailUpload(this)" />
+                </label>
+                ${ed.thumbnail_url ? `<img src="${ed.thumbnail_url}" class="h-16 w-28 object-cover border border-border" />` : ''}
+              </div>
+            </div>
+          </section>
+
+          <!-- 2. VIDEO LESSON UPLOADER & ORDERING -->
+          <section class="border border-border bg-surface p-6 space-y-5">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-sm font-semibold text-ink">2. Video Lessons & Sequence</h2>
+                <p class="text-xs text-muted">Upload video files directly to Supabase Storage and set lesson order.</p>
+              </div>
+              <button type="button" onclick="addLessonSlot()" class="border border-ink px-3 py-1.5 text-xs font-medium text-ink hover:bg-canvas">
+                + Add Lesson
+              </button>
+            </div>
+
+            <div class="space-y-4">
+              ${ed.lessons.map((l, idx) => `
+                <div class="border border-border bg-canvas p-4 space-y-3">
+                  <div class="flex items-center justify-between">
+                    <span class="font-mono text-xs font-semibold text-accent">LESSON ${String(idx + 1).padStart(2, '0')}</span>
+                    <div class="flex items-center gap-2 text-xs">
+                      <button type="button" onclick="moveLessonSlot(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="border border-border bg-surface px-2 py-0.5 disabled:opacity-30">&uarr; Up</button>
+                      <button type="button" onclick="moveLessonSlot(${idx}, 1)" ${idx === ed.lessons.length - 1 ? 'disabled' : ''} class="border border-border bg-surface px-2 py-0.5 disabled:opacity-30">&darr; Down</button>
+                      <button type="button" onclick="removeLessonSlot(${idx})" class="border border-red-200 bg-surface px-2 py-0.5 text-red-700">Remove</button>
+                    </div>
+                  </div>
+
+                  <input type="text" value="${l.title}" oninput="state.editor.lessons[${idx}].title=this.value"
+                         placeholder="Lesson Title (e.g. 01. Setting Up Archicad Stories & Grids)"
+                         class="w-full border border-border bg-surface px-3 py-2 text-sm text-ink" />
+
+                  <textarea rows="2" oninput="state.editor.lessons[${idx}].description=this.value"
+                            placeholder="Lesson description..."
+                            class="w-full border border-border bg-surface px-3 py-2 text-xs text-ink">${l.description}</textarea>
+
+                  <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-border">
+                    <label class="cursor-pointer bg-ink px-3.5 py-2 text-xs font-medium text-white hover:bg-accent">
+                      ${l.video_url ? 'Replace Video File' : 'Upload Video File (MP4/WebM/MOV)'}
+                      <input type="file" accept="video/mp4,video/webm,video/quicktime" class="hidden" onchange="handleLessonVideoUpload(${idx}, this)" />
+                    </label>
+
+                    ${l.video_url && !l.uploading
+                      ? `<span class="font-mono text-xs text-emerald-800">✓ Video Uploaded (${Math.floor(l.duration_seconds / 60)}m ${l.duration_seconds % 60}s)</span>`
+                      : ''}
+                  </div>
+
+                  ${l.uploading ? `
+                    <div class="space-y-1">
+                      <div class="flex justify-between font-mono text-[11px]">
+                        <span>Uploading video to Planora cloud storage...</span>
+                        <span id="progress-label-${idx}">${l.progress}%</span>
+                      </div>
+                      <div class="h-2 w-full bg-zinc-200">
+                        <div id="progress-bar-${idx}" class="h-full bg-accent transition-all" style="width:${l.progress}%"></div>
+                      </div>
+                    </div>
+                  ` : ''}
+
+                  ${l.error ? `<p class="text-xs text-red-700">${l.error}</p>` : ''}
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- 3. FUTURE PRICING STORAGE (ISOLATED FROM UI WHILE FREE) -->
+          <section class="border border-border bg-surface p-6 space-y-2">
+            <h2 class="text-sm font-semibold text-ink">3. Launch Access & Future Pricing Readiness</h2>
+            <p class="text-xs text-muted">Courses are marked FREE during initial launch. Future pricing fields are stored separately in PostgreSQL.</p>
+            <div class="flex items-center gap-4 pt-2">
+              <label class="flex items-center gap-2 text-xs font-medium text-ink">
+                <input type="checkbox" ${ed.is_free ? 'checked' : ''} onchange="state.editor.is_free=this.checked; render()" />
+                Free Launch Access
+              </label>
+              ${!ed.is_free ? `
+                <input type="number" step="0.01" value="${ed.base_price_usd}" oninput="state.editor.base_price_usd=this.value"
+                       placeholder="Base USD Amount" class="border border-border bg-canvas px-3 py-1 text-xs" />
+              ` : ''}
+            </div>
+          </section>
+
+          <!-- SAVE / PUBLISH ACTIONS -->
+          <div class="flex flex-wrap gap-3">
+            <button type="button" ${state.savingCourse ? 'disabled' : ''} onclick="saveCourse(true)"
+                    class="bg-ink px-6 py-3 text-xs font-medium text-white hover:bg-accent disabled:opacity-50">
+              ${state.savingCourse ? 'Saving...' : 'Save & Publish Course'}
+            </button>
+            <button type="button" ${state.savingCourse ? 'disabled' : ''} onclick="saveCourse(false)"
+                    class="border border-border bg-surface px-6 py-3 text-xs font-medium text-ink hover:border-ink disabled:opacity-50">
+              Save as Draft
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderUsersTab() {
+      const q = state.userSearch.toLowerCase();
+      const filtered = state.users.filter(
+        (u) => u.email.toLowerCase().includes(q) || (u.full_name || '').toLowerCase().includes(q)
+      );
+
+      return `
+        <div class="space-y-6">
+          <div class="border-b border-border pb-4">
+            <h1 class="text-2xl font-semibold text-ink">User Management</h1>
+            <p class="text-xs text-muted mt-1">View registered customers, learning progress, and activate/deactivate accounts.</p>
+          </div>
+
+          <input type="text" placeholder="Search users by name or email..." value="${state.userSearch}"
+                 oninput="state.userSearch=this.value; render()"
+                 class="w-full max-w-md border border-border bg-surface px-3 py-2 text-xs text-ink" />
+
+          <div class="overflow-x-auto border border-border bg-surface">
+            <table class="w-full text-left text-xs">
+              <thead class="border-b border-border bg-canvas font-mono uppercase text-muted">
+                <tr>
+                  <th class="p-3.5">User</th>
+                  <th class="p-3.5">Role</th>
+                  <th class="p-3.5">Region</th>
+                  <th class="p-3.5">Registered</th>
+                  <th class="p-3.5">Completed Lessons</th>
+                  <th class="p-3.5">Status</th>
+                  <th class="p-3.5 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border">
+                ${filtered.map((u) => {
+                  const completed = state.lessonProgress.filter((p) => p.user_id === u.id && p.is_completed).length;
+                  return `
+                    <tr>
+                      <td class="p-3.5">
+                        <div class="font-medium text-ink">${u.full_name || 'Student'}</div>
+                        <div class="text-muted">${u.email}</div>
+                      </td>
+                      <td class="p-3.5 font-mono uppercase">${u.role}</td>
+                      <td class="p-3.5 font-mono">${u.preferred_country || 'US'} (${u.preferred_currency || 'USD'})</td>
+                      <td class="p-3.5 font-mono text-muted">${new Date(u.created_at).toLocaleDateString()}</td>
+                      <td class="p-3.5 font-mono">${completed}</td>
+                      <td class="p-3.5">
+                        <span class="px-2 py-0.5 font-mono text-[11px] ${u.is_active ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-800'}">
+                          ${u.is_active ? 'Active' : 'Deactivated'}
+                        </span>
+                      </td>
+                      <td class="p-3.5 text-right">
+                        ${u.role !== 'admin' ? `
+                          <button onclick="toggleUserActive('${u.id}', ${u.is_active})" class="border border-border px-2.5 py-1 text-ink hover:bg-canvas">
+                            ${u.is_active ? 'Deactivate' : 'Activate'}
+                          </button>
+                        ` : '<span class="text-muted font-mono">Protected</span>'}
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCmsTab() {
+      const s = state.siteSettings;
+      return `
+        <div class="max-w-3xl space-y-8">
+          <div class="border-b border-border pb-4">
+            <h1 class="text-2xl font-semibold text-ink">Website Content Management</h1>
+            <p class="text-xs text-muted mt-1">Updates reflect immediately on the public Planora website.</p>
+          </div>
+
+          <form onsubmit="saveSiteSettings(event)" class="border border-border bg-surface p-6 space-y-4">
+            <h2 class="text-sm font-semibold text-ink">Homepage, About Us & Contact Details</h2>
+
+            <div>
+              <label class="block text-xs font-medium text-ink mb-1">Homepage Headline</label>
+              <input type="text" value="${s.hero_headline}" oninput="state.siteSettings.hero_headline=this.value"
+                     class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-ink mb-1">Homepage Description</label>
+              <textarea rows="3" oninput="state.siteSettings.hero_subheadline=this.value"
+                        class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink">${s.hero_subheadline}</textarea>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-ink mb-1">About Us Title</label>
+              <input type="text" value="${s.about_title}" oninput="state.siteSettings.about_title=this.value"
+                     class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-ink mb-1">About Us Content</label>
+              <textarea rows="4" oninput="state.siteSettings.about_content=this.value"
+                        class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink">${s.about_content}</textarea>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div>
+                <label class="block text-xs font-medium text-ink mb-1">Contact Email</label>
+                <input type="email" value="${s.contact_email}" oninput="state.siteSettings.contact_email=this.value"
+                       class="w-full border border-border bg-canvas px-3 py-2 text-xs text-ink" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-ink mb-1">Contact Phone</label>
+                <input type="text" value="${s.contact_phone}" oninput="state.siteSettings.contact_phone=this.value"
+                       class="w-full border border-border bg-canvas px-3 py-2 text-xs text-ink" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-ink mb-1">Studio Address</label>
+                <input type="text" value="${s.contact_address}" oninput="state.siteSettings.contact_address=this.value"
+                       class="w-full border border-border bg-canvas px-3 py-2 text-xs text-ink" />
+              </div>
+            </div>
+
+            <div class="flex items-center gap-4 pt-2">
+              <button type="submit" class="bg-ink px-5 py-2.5 text-xs font-medium text-white hover:bg-accent">
+                Save Public Content
+              </button>
+              <span id="cms-saved-msg" class="hidden text-xs font-medium text-emerald-800"></span>
+            </div>
+          </form>
+
+          <!-- Course Categories -->
+          <div class="border border-border bg-surface p-6 space-y-4">
+            <h2 class="text-sm font-semibold text-ink">Course Categories</h2>
+            <div class="flex gap-2">
+              <input id="new-cat-name" type="text" placeholder="Add new Archicad category..."
+                     class="flex-1 border border-border bg-canvas px-3 py-2 text-xs text-ink" />
+              <button type="button" onclick="addNewCategory()" class="bg-ink px-4 py-2 text-xs font-medium text-white">Add</button>
+            </div>
+            <ul class="divide-y divide-border border border-border">
+              ${state.categories.map((cat) => `
+                <li class="flex items-center justify-between px-3.5 py-2.5 text-xs">
+                  <span>${cat.name}</span>
+                  <button onclick="deleteCategory('${cat.id}')" class="text-red-600 hover:underline">Remove</button>
+                </li>
+              `).join('')}
+            </ul>
+          </div>
+        </div>
+      `;
+    }
+
+    initAdmin();
+  </script>
+</body>
+</html>
