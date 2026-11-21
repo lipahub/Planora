@@ -1,0 +1,1544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LIPAHUB GLOBAL | Teach African Languages & Earn</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-dark: #030712;
+            --card-bg: rgba(17, 24, 39, 0.75);
+            --card-border: rgba(255, 255, 255, 0.1);
+            --primary-indigo: #6366f1;
+            --primary-violet: #8b5cf6;
+            --accent-emerald: #10b981;
+            --accent-glow: rgba(99, 102, 241, 0.25);
+            --text-main: #f9fafb;
+            --text-muted: #9ca3af;
+            --text-sub: #cbd5e1;
+            --font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            min-width: 0;
+        }
+
+        html, body {
+            width: 100%;
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: var(--font-family);
+            line-height: 1.6;
+            position: relative;
+        }
+
+        /* Ambient background glow */
+        body::before {
+            content: '';
+            position: absolute;
+            top: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 1000px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, rgba(139, 92, 246, 0.05) 50%, rgba(3, 7, 18, 0) 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 16px;
+            position: relative;
+            z-index: 1;
+            width: 100%;
+        }
+
+        /* HEADER */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(16px);
+            background: rgba(3, 7, 18, 0.85);
+            border-bottom: 1px solid var(--card-border);
+            padding: 16px 0;
+            width: 100%;
+        }
+
+        .nav-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 800;
+            font-size: 1.15rem;
+            letter-spacing: -0.5px;
+            color: #fff;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .logo-icon {
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(135deg, var(--primary-indigo), var(--primary-violet));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 1.1rem;
+            box-shadow: 0 4px 12px var(--accent-glow);
+            flex-shrink: 0;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .location-pill {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--card-border);
+            padding: 6px 12px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--text-sub);
+        }
+
+        .location-pill i {
+            color: var(--primary-indigo);
+        }
+
+        .btn-register-nav {
+            background: linear-gradient(135deg, var(--primary-indigo), var(--primary-violet));
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 14px var(--accent-glow);
+            white-space: nowrap;
+        }
+
+        .btn-register-nav:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+        }
+
+        /* HERO SECTION */
+        .hero {
+            padding: 60px 0 40px 0;
+            text-align: center;
+            width: 100%;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(99, 102, 241, 0.12);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            color: #a5b4fc;
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+            max-width: 100%;
+            text-align: center;
+        }
+
+        .hero-title {
+            font-size: 2.3rem;
+            font-weight: 800;
+            line-height: 1.15;
+            margin-bottom: 16px;
+            letter-spacing: -1px;
+            word-break: break-word;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #a5b4fc, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-subtitle {
+            max-width: 680px;
+            margin: 0 auto 30px auto;
+            color: var(--text-sub);
+            font-size: 1rem;
+            line-height: 1.6;
+            padding: 0 10px;
+        }
+
+        .hero-ctas {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            width: 100%;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-indigo), var(--primary-violet));
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+            box-shadow: 0 8px 24px var(--accent-glow);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-align: center;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--card-border);
+            color: var(--text-main);
+            padding: 12px 24px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* LANGUAGE SELECTOR SECTION */
+        .section-box {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 24px 16px;
+            margin: 30px 0;
+            backdrop-filter: blur(12px);
+            width: 100%;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            word-break: break-word;
+        }
+
+        .section-sub {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .language-chips-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .lang-chip {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--card-border);
+            padding: 8px 14px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            user-select: none;
+        }
+
+        .lang-chip:hover {
+            background: rgba(99, 102, 241, 0.1);
+            border-color: rgba(99, 102, 241, 0.4);
+        }
+
+        .lang-chip.selected {
+            background: rgba(99, 102, 241, 0.2);
+            border-color: var(--primary-indigo);
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .lang-chip .checkmark {
+            display: none;
+            color: var(--accent-emerald);
+        }
+
+        .lang-chip.selected .checkmark {
+            display: inline-block;
+        }
+
+        .selection-summary-box {
+            background: rgba(0, 0, 0, 0.25);
+            border-radius: 12px;
+            padding: 14px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .selected-list-text {
+            color: #e2e8f0;
+            font-size: 0.9rem;
+            word-break: break-word;
+        }
+
+        .selected-list-text strong {
+            color: #a5b4fc;
+        }
+
+        .chip-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            width: 100%;
+        }
+
+        .btn-sm-add {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--card-border);
+            color: #fff;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: background 0.2s;
+            flex: 1;
+        }
+
+        .btn-sm-add:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        /* LEARNERS GRID SECTION */
+        .learners-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .rotation-badge {
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: var(--accent-emerald);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .learner-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            transition: opacity 0.4s ease;
+            width: 100%;
+        }
+
+        .learner-grid.faded {
+            opacity: 0.2;
+        }
+
+        .learner-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 20px;
+            backdrop-filter: blur(12px);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            transition: transform 0.2s, border-color 0.2s;
+            width: 100%;
+        }
+
+        .learner-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(99, 102, 241, 0.4);
+        }
+
+        .learner-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .avatar-container {
+            position: relative;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            background-color: #1f2937;
+            flex-shrink: 0;
+        }
+
+        .avatar-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .learner-meta h3 {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 2px;
+        }
+
+        .online-status {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--accent-emerald);
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .online-dot {
+            width: 7px;
+            height: 7px;
+            background-color: var(--accent-emerald);
+            border-radius: 50%;
+            box-shadow: 0 0 6px var(--accent-emerald);
+        }
+
+        .lesson-request-bar {
+            background: rgba(99, 102, 241, 0.12);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 12px;
+            padding: 12px;
+            margin: 12px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .request-icon {
+            font-size: 1.2rem;
+            color: #a5b4fc;
+            flex-shrink: 0;
+        }
+
+        .request-content {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .request-lang-text {
+            font-size: 0.9rem;
+            color: #e0e7ff;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+
+        .payout-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 10px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .payout-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .payout-sub {
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+        }
+
+        .payout-val {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: #38bdf8;
+            letter-spacing: -0.5px;
+        }
+
+        .btn-start-lesson {
+            background: linear-gradient(135deg, var(--primary-indigo), var(--primary-violet));
+            color: #fff;
+            text-decoration: none;
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.82rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .btn-start-lesson:hover {
+            opacity: 0.95;
+            transform: scale(1.02);
+        }
+
+        .illustrative-note {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.78rem;
+            margin-top: 14px;
+            padding: 0 10px;
+        }
+
+        /* TOAST NOTIFICATIONS (CENTERED & 2 LINES) */
+        .toast-container {
+            position: fixed;
+            bottom: 24px; 
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 9998;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            width: 92%;
+            max-width: 360px;
+            pointer-events: none;
+            align-items: center;
+        }
+
+        .toast-card {
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid rgba(99, 102, 241, 0.4);
+            backdrop-filter: blur(12px);
+            border-radius: 12px;
+            padding: 10px 14px;
+            color: #fff;
+            font-size: 0.82rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            width: 100%;
+            text-align: left;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .toast-icon {
+            color: var(--accent-emerald);
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .toast-text-content {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.35;
+            word-break: break-word;
+        }
+
+        /* STATS SECTION */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin: 30px 0;
+            width: 100%;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 14px;
+            padding: 18px 12px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 1.7rem;
+            font-weight: 800;
+            color: #a5b4fc;
+            margin-bottom: 2px;
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        /* BLUEPRINT SECTION */
+        .blueprint-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-top: 24px;
+            width: 100%;
+        }
+
+        .step-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 16px;
+            position: relative;
+        }
+
+        .step-number {
+            width: 30px;
+            height: 30px;
+            background: rgba(99, 102, 241, 0.2);
+            color: #a5b4fc;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+            margin-bottom: 10px;
+        }
+
+        .step-title {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .step-desc {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        /* EXPLORE LANGUAGES GRID */
+        .explore-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-top: 24px;
+            width: 100%;
+        }
+
+        .explore-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .explore-top {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .explore-flag {
+            font-size: 1.3rem;
+        }
+
+        .explore-name {
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        .explore-desc {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+        }
+
+        .btn-teach-sm {
+            background: rgba(99, 102, 241, 0.15);
+            color: #a5b4fc;
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-decoration: none;
+            text-align: center;
+            transition: all 0.2s;
+            display: block;
+        }
+
+        .btn-teach-sm:hover {
+            background: var(--primary-indigo);
+            color: #fff;
+        }
+
+        /* WHY LEARN CARDS */
+        .why-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 14px;
+            margin-top: 24px;
+            width: 100%;
+        }
+
+        .why-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 18px;
+        }
+
+        .why-icon {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+
+        .why-title {
+            font-weight: 700;
+            font-size: 1.05rem;
+            margin-bottom: 6px;
+        }
+
+        .why-desc {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        /* TESTIMONIALS */
+        .stories-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 14px;
+            margin-top: 24px;
+            width: 100%;
+        }
+
+        .story-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 16px;
+            font-style: italic;
+            color: var(--text-sub);
+            font-size: 0.88rem;
+        }
+
+        .story-author {
+            margin-top: 10px;
+            font-style: normal;
+            font-weight: 700;
+            color: #a5b4fc;
+            font-size: 0.82rem;
+        }
+
+        /* FINAL CTA */
+        .final-cta {
+            text-align: center;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(139, 92, 246, 0.15));
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 20px;
+            padding: 40px 16px;
+            margin: 40px 0;
+            width: 100%;
+        }
+
+        .final-cta h2 {
+            font-size: 1.7rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            word-break: break-word;
+        }
+
+        .final-cta p {
+            color: var(--text-sub);
+            max-width: 550px;
+            margin: 0 auto 24px auto;
+            font-size: 0.92rem;
+        }
+
+        /* FOOTER */
+        footer {
+            border-top: 1px solid var(--card-border);
+            padding: 30px 0 40px 0; 
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            width: 100%;
+        }
+
+        .footer-disclaimer {
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            line-height: 1.5;
+            color: #64748b;
+            font-size: 0.75rem;
+        }
+
+        /* STATIC BOTTOM BUTTONS (NOT FLOATING) */
+        .floating-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            align-items: center;
+            margin: 40px 0 20px 0;
+            width: 100%;
+        }
+
+        .wa-btn {
+            background: #25D366; 
+            color: #ffffff !important;
+            padding: 12px 24px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.9rem;
+            box-shadow: 0 4px 18px rgba(37, 211, 102, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            max-width: 320px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .wa-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 22px rgba(37, 211, 102, 0.5);
+        }
+
+        .support-btn {
+            background: #2AABEE; /* Telegram Blue */
+            color: #ffffff !important;
+            padding: 12px 24px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.9rem;
+            box-shadow: 0 4px 18px rgba(42, 171, 238, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            max-width: 320px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .support-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 22px rgba(42, 171, 238, 0.5);
+        }
+
+        /* RESPONSIVE DESIGN BREAKPOINTS FOR TABLETS/DESKTOPS */
+        @media (min-width: 640px) {
+            .container {
+                padding: 0 24px;
+            }
+            .hero-title {
+                font-size: 2.8rem;
+            }
+            .learner-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .blueprint-grid, .explore-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .stats-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            .why-grid, .stories-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .learners-header-row {
+                flex-direction: row;
+                align-items: flex-end;
+            }
+            .floating-actions {
+                flex-direction: row;
+                justify-content: center;
+            }
+            .wa-btn, .support-btn {
+                max-width: 220px;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .learner-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .blueprint-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .explore-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .why-grid, .stories-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="container nav-wrapper">
+            <a href="#" class="logo">
+                <div class="logo-icon"><i class="fa-solid fa-earth-africa"></i></div>
+                <span>LIPAHUB GLOBAL</span>
+            </a>
+            
+            <div class="header-right">
+                <div class="location-pill" id="location-pill">
+                    <i class="fa-solid fa-location-dot"></i>
+                    <span id="detected-country">Detecting location...</span>
+                    <span id="detected-currency" style="font-weight:700; color:#fff;">(...)</span>
+                </div>
+                <a href="https://lipahub.com/register.php?ref=VivianKE" target="_blank" rel="noopener" class="btn-register-nav">Register Now</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="hero">
+            <div class="hero-badge">
+                <i class="fa-solid fa-graduation-cap"></i> GLOBAL AFRICAN LANGUAGE TEACHING NETWORK
+            </div>
+            <h1 class="hero-title">
+                Teach Your African Language.<br>
+                <span class="gradient-text">Earn From Every Lesson.</span>
+            </h1>
+            <p class="hero-subtitle">
+                Connect with international learners who want to learn African languages, culture and everyday expressions. Share your language skills, teach remotely and earn from eligible lessons.
+            </p>
+            <div class="hero-ctas">
+                <a href="https://lipahub.com/register.php?ref=VivianKE" target="_blank" rel="noopener" class="btn-primary">
+                    👉 Register as a Language Teacher
+                </a>
+                <a href="#explore-languages" class="btn-secondary">Explore Languages</a>
+            </div>
+        </section>
+
+        <section class="section-box" id="language-selector">
+            <div class="section-header">
+                <h2 class="section-title">What Language Can You Teach?</h2>
+                <p class="section-sub">
+                    Based on your location (<span id="user-region-name" style="color:#a5b4fc; font-weight:600;">detecting...</span>), popular languages you can teach include:
+                </p>
+            </div>
+
+            <div class="language-chips-grid" id="language-chips-container">
+                </div>
+
+            <div class="selection-summary-box">
+                <div class="selected-list-text">
+                    Your selected teaching languages: <strong id="selected-langs-summary">Kiswahili</strong>
+                </div>
+                <div class="chip-actions">
+                    <button class="btn-sm-add" id="btn-add-custom-lang"><i class="fa-solid fa-plus"></i> Add Another Language</button>
+                    <a href="https://lipahub.com/register.php?ref=VivianKE" target="_blank" rel="noopener" class="btn-primary" style="padding: 8px 16px; font-size:0.85rem; flex: 1; text-align: center;">Continue to Registration →</a>
+                </div>
+            </div>
+        </section>
+
+        <section class="section-box" id="learners-section" style="background: transparent; border: none; padding: 0;">
+            <div class="learners-header-row">
+                <div>
+                    <h2 class="section-title">International Learners Looking for Teachers</h2>
+                    <p class="section-sub">International learners are looking for African language teachers. Choose a learner and start a lesson.</p>
+                </div>
+                <div class="rotation-badge">
+                    <i class="fa-solid fa-arrows-rotate fa-spin"></i> Next learner update in: <span id="timer-count">60</span>s
+                </div>
+            </div>
+
+            <div class="learner-grid" id="learner-grid">
+                </div>
+
+            <p class="illustrative-note">
+                * Displayed lesson rewards are illustrative. Actual rewards depend on platform terms, learner requests and eligibility.
+            </p>
+        </section>
+
+        <section class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number" id="stat-requests">1,480+</div>
+                <div class="stat-label">Active Lesson Requests</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="stat-teachers">3,250+</div>
+                <div class="stat-label">Teachers Online</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="stat-langs">45+</div>
+                <div class="stat-label">Languages Available</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="stat-today">890+</div>
+                <div class="stat-label">Lessons Requested Today</div>
+            </div>
+        </section>
+
+        <section class="section-box" id="blueprint">
+            <div class="section-header">
+                <h2 class="section-title">Simple Language Teaching Blueprint</h2>
+                <p class="section-sub">Five easy steps to get started as an African language teacher</p>
+            </div>
+            <div class="blueprint-grid">
+                <div class="step-card">
+                    <div class="step-number">1</div>
+                    <h3 class="step-title">Register</h3>
+                    <p class="step-desc">Create your LIPAHUB teacher profile in under two minutes.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">2</div>
+                    <h3 class="step-title">Select Languages</h3>
+                    <p class="step-desc">Choose languages you are confident teaching to learners.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">3</div>
+                    <h3 class="step-title">Receive Requests</h3>
+                    <p class="step-desc">International learners discover teachers and request lessons.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">4</div>
+                    <h3 class="step-title">Teach & Earn</h3>
+                    <p class="step-desc">Teach lessons and earn according to applicable platform rewards.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">5</div>
+                    <h3 class="step-title">Withdraw Earnings</h3>
+                    <p class="step-desc">Withdraw eligible earnings using supported local payout methods.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section-box" id="explore-languages">
+            <div class="section-header">
+                <h2 class="section-title">Explore African Languages</h2>
+                <p class="section-sub">Popular languages requested by international students</p>
+            </div>
+            <div class="explore-grid" id="explore-grid">
+                </div>
+        </section>
+
+        <section class="section-box">
+            <div class="section-header">
+                <h2 class="section-title">More Than a Language. Learn the Culture Behind It.</h2>
+                <p class="section-sub">Why students across the globe choose African language tutors</p>
+            </div>
+            <div class="why-grid">
+                <div class="why-card">
+                    <div class="why-icon">🗣️</div>
+                    <h3 class="why-title">Speak Naturally</h3>
+                    <p class="why-desc">Master slang, everyday expressions, and native cadence from real local speakers.</p>
+                </div>
+                <div class="why-card">
+                    <div class="why-icon">🌍</div>
+                    <h3 class="why-title">Understand Culture</h3>
+                    <p class="why-desc">Gain rich insights into regional traditions, proverbs, music, and heritage.</p>
+                </div>
+                <div class="why-card">
+                    <div class="why-icon">✈️</div>
+                    <h3 class="why-title">Travel With Confidence</h3>
+                    <p class="why-desc">Navigate African countries smoothly with local conversational fluency.</p>
+                </div>
+                <div class="why-card">
+                    <div class="why-icon">🤝</div>
+                    <h3 class="why-title">Connect With People</h3>
+                    <p class="why-desc">Build genuine bonds with diaspora family members, friends, and business partners.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section-box">
+            <div class="section-header">
+                <h2 class="section-title">Sample Language Teacher Experiences</h2>
+                <p class="section-sub">Hear what tutors say about teaching their native languages online</p>
+            </div>
+            <div class="stories-grid">
+                <div class="story-card">
+                    "I enjoy teaching Kiswahili to international learners while sharing the culture behind the language."
+                    <div class="story-author">― Grace M. 🇰🇪 (Kenya)</div>
+                </div>
+                <div class="story-card">
+                    "Teaching Twi gives me an opportunity to share my language and culture with people around the world."
+                    <div class="story-author">― Kwesi A. 🇬🇭 (Ghana)</div>
+                </div>
+                <div class="story-card">
+                    "I can teach French and Cameroon Pidgin to learners interested in understanding Cameroon more deeply."
+                    <div class="story-author">― Jean-Pierre N. 🇨🇲 (Cameroon)</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="final-cta">
+            <h2>Ready to Teach Your Language?</h2>
+            <p>Your language has value. Teach what you know, share your culture and connect with learners around the world.</p>
+            <a href="https://lipahub.com/register.php?ref=VivianKE" target="_blank" rel="noopener" class="btn-primary" style="padding: 14px 28px; font-size:1rem;">
+                👉 Become a Language Teacher
+            </a>
+        </section>
+
+        <!-- STATIC BOTTOM BUTTONS (NOT FLOATING) -->
+        <div class="floating-actions">
+            <a href="https://t.me/vivian_KE" target="_blank" rel="noopener" class="wa-btn">
+                <i class="fa-brands fa-whatsapp"></i> Join Channel 
+            </a>
+            <a href="https://t.me/Vivian_237" target="_blank" rel="noopener" class="support-btn">
+                <i class="fa-brands fa-telegram"></i> Support
+            </a>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                <div class="logo">
+                    <div class="logo-icon"><i class="fa-solid fa-earth-africa"></i></div>
+                    <span>LIPAHUB GLOBAL</span>
+                </div>
+                <div>&copy; 2026 LIPAHUB GLOBAL. All rights reserved.</div>
+            </div>
+            <div class="footer-disclaimer">
+                Platform features, learner activity, rewards and availability may vary by region. Displayed learner activity, statistics and earnings examples may be illustrative. Actual eligibility, lesson rewards and withdrawal options are determined by LIPAHUB GLOBAL's current terms and available services.
+            </div>
+        </div>
+    </footer>
+
+    <!-- TOAST ALERTS CONTAINER -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script>
+        // CONFIGURATION DATA BY COUNTRY WITH ACCURATE ARITHMETIC CONVERSION MULTIPLIERS
+        const COUNTRY_CONFIG = {
+            GH: { code: "GH", name: "Ghana", flag: "🇬🇭", currency: "GHS", baseMult: 0.11, languages: ["Twi", "English", "Ewe", "Ga", "Dagbani", "Fante"], payoutMethods: ["MTN Mobile Money", "Telecel Cash", "Bank Transfer"] },
+            KE: { code: "KE", name: "Kenya", flag: "🇰🇪", currency: "KSh", baseMult: 1, languages: ["Kiswahili", "English", "Kikuyu", "Luo", "Kalenjin", "Luhya", "Kamba", "Somali"], payoutMethods: ["M-Pesa", "Airtel Money", "Bank Transfer"] },
+            TZ: { code: "TZ", name: "Tanzania", flag: "🇹🇿", currency: "TZS", baseMult: 20.0, languages: ["Kiswahili", "English", "Arabic"], payoutMethods: ["M-Pesa", "Tigo Pesa", "Airtel Money"] },
+            UG: { code: "UG", name: "Uganda", flag: "🇺🇬", currency: "UGX", baseMult: 28.0, languages: ["Luganda", "English", "Runyankole", "Acholi", "Lusoga", "Lugisu", "Swahili"], payoutMethods: ["MTN Mobile Money", "Airtel Money"] },
+            CM: { code: "CM", name: "Cameroon", flag: "🇨🇲", currency: "XAF", baseMult: 4.6, languages: ["French", "Cameroon Pidgin English", "English", "Ewondo", "Duala", "Fulfulde", "Basaa", "Bamileke"], payoutMethods: ["Orange Money", "MTN Mobile Money"] },
+            NG: { code: "NG", name: "Nigeria", flag: "🇳🇬", currency: "NGN", baseMult: 11.5, languages: ["Yoruba", "Igbo", "Hausa", "English", "Nigerian Pidgin"], payoutMethods: ["Flutterwave", "OPay", "Bank Transfer"] },
+            RW: { code: "RW", name: "Rwanda", flag: "🇷🇼", currency: "RWF", baseMult: 10.5, languages: ["Kinyarwanda", "English", "French", "Swahili"], payoutMethods: ["MTN Mobile Money", "Airtel Money"] },
+            ZA: { code: "ZA", name: "South Africa", flag: "🇿🇦", currency: "ZAR", baseMult: 0.14, languages: ["Zulu", "Xhosa", "Afrikaans", "Sotho", "Tswana", "English", "Sepedi", "Tsonga"], payoutMethods: ["EFT", "Capitec", "PayPal"] },
+            ZM: { code: "ZM", name: "Zambia", flag: "🇿🇲", currency: "ZMW", baseMult: 0.21, languages: ["Bemba", "Nyanja", "Tonga", "Lozi", "English"], payoutMethods: ["MTN Mobile Money", "Airtel Money"] },
+            MW: { code: "MW", name: "Malawi", flag: "🇲🇼", currency: "MWK", baseMult: 13.5, languages: ["Chichewa", "English", "Tumbuka", "Yao"], payoutMethods: ["Airtel Money", "TNM Mpamba"] },
+            BW: { code: "BW", name: "Botswana", flag: "🇧🇼", currency: "BWP", baseMult: 0.10, languages: ["Setswana", "English", "Kalanga"], payoutMethods: ["Orange Money", "MyZaka"] },
+            NA: { code: "NA", name: "Namibia", flag: "🇳🇦", currency: "NAD", baseMult: 0.14, languages: ["Oshiwambo", "Afrikaans", "English", "Nama", "Herero"], payoutMethods: ["E-Wallet", "Bank Transfer"] },
+            ZW: { code: "ZW", name: "Zimbabwe", flag: "🇿🇼", currency: "USD", baseMult: 0.0077, languages: ["Shona", "Ndebele", "English", "Chewa"], payoutMethods: ["EcoCash", "USD Bank Transfer"] },
+            SL: { code: "SL", name: "Sierra Leone", flag: "🇸🇱", currency: "USD", baseMult: 0.0077, languages: ["Krio", "English", "Mende", "Temne"], payoutMethods: ["Orange Money", "AfriMoney"] },
+            SZ: { code: "SZ", name: "Eswatini", flag: "🇸🇿", currency: "SZL", baseMult: 0.14, languages: ["siSwati", "English"], payoutMethods: ["MTN Mobile Money"] },
+            BJ: { code: "BJ", name: "Benin", flag: "🇧🇯", currency: "XOF", baseMult: 4.6, languages: ["Fon", "French", "Yoruba", "Bariba"], payoutMethods: ["MTN Mobile Money", "Moov Money"] },
+            TG: { code: "TG", name: "Togo", flag: "🇹🇬", currency: "XOF", baseMult: 4.6, languages: ["Ewe", "French", "Kabiye"], payoutMethods: ["TMoney", "Moov Money"] },
+            DEFAULT: { code: "INT", name: "International", flag: "🌐", currency: "USD", baseMult: 0.0077, languages: ["Kiswahili", "Twi", "Luganda", "Yoruba", "French", "Zulu", "Amharic", "Igbo"], payoutMethods: ["PayPal", "Bank Wire", "Crypto"] }
+        };
+
+        const USERNAME_POOL = [
+            "Amelia", "Daniel", "Sophia", "Liam", "Emma", "Mateo", "Olivia", "Lucas", "Chloe", "Ethan",
+            "Ava", "Benjamin", "Mia", "Alexander", "Isabella", "Mason", "Charlotte", "Harper", "James", "Ella",
+            "Noah", "Evelyn", "Elijah", "Abigail", "Logan", "Emily", "Jackson", "Elizabeth", "Levi", "Mila",
+            "Sebastian", "Avery", "Owen", "Sofia", "Theodore", "Camila", "Aiden", "Aria", "Samuel", "Scarlett",
+            "Joseph", "Victoria", "John", "Madison", "David", "Luna", "Wyatt", "Grace", "Matthew", "Penelope",
+            "Asher", "Layla", "Carter", "Riley", "Julian", "Zoey", "Grayson", "Nora", "Leo", "Lily"
+        ];
+
+        const IMAGE_POOL = [];
+        for (let i = 1; i <= 70; i++) {
+            IMAGE_POOL.push(`https://i.pravatar.cc/300?img=${i}`);
+        }
+
+        const ALL_EXPLORE_LANGUAGES = [
+            { flag: "🇰🇪", name: "Kiswahili", desc: "Spoken widely in East Africa by over 100M+ native & fluent speakers." },
+            { flag: "🇬🇭", name: "Twi", desc: "Major Akan language of Ghana rich in proverbs and oral history." },
+            { flag: "🇺🇬", name: "Luganda", desc: "Widely spoken native language in the Buganda region of Uganda." },
+            { flag: "🇳🇬", name: "Yoruba", desc: "Prominent West African language with deep cultural traditions." },
+            { flag: "🇳🇬", name: "Igbo", desc: "Core language of Southeastern Nigeria, rich in tonal structure." },
+            { flag: "🇳🇬", name: "Hausa", desc: "Major Chadic language spoken across northern Nigeria & Sahel." },
+            { flag: "🇨🇲", name: "Cameroon Pidgin", desc: "Vibrant lingua franca used across urban regions of Cameroon." },
+            { flag: "🇨🇲", name: "French", desc: "Official language heavily spoken across Central & West Africa." },
+            { flag: "🇷🇼", name: "Kinyarwanda", desc: "Bantu language spoken by millions across Rwanda." },
+            { flag: "🇿🇦", name: "Zulu", desc: "Most widely spoken first language in South Africa." },
+            { flag: "🇿🇦", name: "Xhosa", desc: "Iconic click-sound Bantu language of South Africa." },
+            { flag: "🇿🇲", name: "Bemba", desc: "Major language spoken in Zambia's Copperbelt & Northern region." },
+            { flag: "🇲🇼", name: "Chichewa", desc: "National language of Malawi and spoken in Mozambique." },
+            { flag: "🇿🇼", name: "Shona", desc: "Bantu language spoken by the majority population in Zimbabwe." }
+        ];
+
+        // GLOBAL STATE
+        let userConfig = COUNTRY_CONFIG.KE;
+        let selectedLanguages = [];
+
+        // INITIALIZATION
+        document.addEventListener("DOMContentLoaded", () => {
+            initCountryDetection();
+            renderExploreGrid();
+            setupAddLanguageHandler();
+            startRotationTimer();
+            startToastTicker();
+            animateCounters();
+        });
+
+        // LIVE IP GEOLOCATION DETECTOR (WITH NO-CACHE FORCE)
+        async function initCountryDetection() {
+            let countryCode = null;
+
+            // Provider 1: GeoJS
+            try {
+                const res = await fetch('https://get.geojs.io/v1/ip/geo.json?nocache=' + Date.now(), { cache: 'no-store' });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && data.country_code) countryCode = data.country_code;
+                }
+            } catch(e) { console.warn("Primary IP lookup failed...", e); }
+
+            // Provider 2: api.country.is
+            if (!countryCode) {
+                try {
+                    const res = await fetch('https://api.country.is?nocache=' + Date.now(), { cache: 'no-store' });
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (data && data.country) countryCode = data.country;
+                    }
+                } catch(e) { console.warn("Secondary IP lookup failed...", e); }
+            }
+
+            if (countryCode) {
+                const codeUpper = countryCode.toUpperCase();
+                if (COUNTRY_CONFIG[codeUpper]) {
+                    userConfig = COUNTRY_CONFIG[codeUpper];
+                } else {
+                    userConfig = COUNTRY_CONFIG.DEFAULT; 
+                }
+            } else {
+                userConfig = COUNTRY_CONFIG.KE;
+            }
+
+            updateUIWithConfig();
+        }
+
+        function updateUIWithConfig() {
+            document.getElementById("detected-country").textContent = `${userConfig.flag} ${userConfig.name}`;
+            document.getElementById("detected-currency").textContent = `(${userConfig.currency})`;
+            document.getElementById("user-region-name").textContent = userConfig.name;
+
+            const saved = localStorage.getItem("lipa_selected_langs");
+            if (saved) {
+                try { selectedLanguages = JSON.parse(saved); } catch(e) { selectedLanguages = []; }
+            }
+            
+            if (!selectedLanguages || selectedLanguages.length === 0) {
+                selectedLanguages = userConfig.languages.slice(0, 3);
+            }
+
+            renderLanguageChips();
+            generateLearnerCards();
+        }
+
+        // LANGUAGE SELECTOR RENDERING
+        function renderLanguageChips() {
+            const container = document.getElementById("language-chips-container");
+            container.innerHTML = "";
+
+            userConfig.languages.forEach(lang => {
+                const isSelected = selectedLanguages.includes(lang);
+                const chip = document.createElement("div");
+                chip.className = `lang-chip ${isSelected ? "selected" : ""}`;
+                chip.innerHTML = `
+                    <span>${lang}</span>
+                    <i class="fa-solid fa-check checkmark"></i>
+                `;
+                chip.onclick = () => toggleLanguage(lang);
+                container.appendChild(chip);
+            });
+
+            updateSelectedSummary();
+        }
+
+        function toggleLanguage(lang) {
+            if (selectedLanguages.includes(lang)) {
+                if (selectedLanguages.length > 1) {
+                    selectedLanguages = selectedLanguages.filter(l => l !== lang);
+                }
+            } else {
+                selectedLanguages.push(lang);
+            }
+            try {
+                localStorage.setItem("lipa_selected_langs", JSON.stringify(selectedLanguages));
+            } catch(e){}
+            renderLanguageChips();
+        }
+
+        function updateSelectedSummary() {
+            document.getElementById("selected-langs-summary").textContent = selectedLanguages.join(" • ");
+        }
+
+        function setupAddLanguageHandler() {
+            document.getElementById("btn-add-custom-lang").onclick = () => {
+                const custom = prompt("Enter an African language you can teach:");
+                if (custom && custom.trim() !== "") {
+                    const clean = custom.trim();
+                    if (!userConfig.languages.includes(clean)) {
+                        userConfig.languages.push(clean);
+                    }
+                    if (!selectedLanguages.includes(clean)) {
+                        selectedLanguages.push(clean);
+                    }
+                    renderLanguageChips();
+                }
+            };
+        }
+
+        // CARD GENERATION
+        function generateLearnerCards() {
+            const grid = document.getElementById("learner-grid");
+            grid.classList.add("faded");
+
+            setTimeout(() => {
+                grid.innerHTML = "";
+
+                for (let i = 0; i < 6; i++) {
+                    const name = USERNAME_POOL[Math.floor(Math.random() * USERNAME_POOL.length)];
+                    const photo = IMAGE_POOL[Math.floor(Math.random() * IMAGE_POOL.length)];
+                    
+                    const baseKsh = Math.floor(250 + Math.random() * 121); 
+                    const convertedVal = baseKsh * userConfig.baseMult;
+                    
+                    let formattedPayout = "";
+                    if (userConfig.currency === 'USD') {
+                        formattedPayout = `$${convertedVal.toFixed(2)}`;
+                    } else if (convertedVal > 1000) {
+                        const rounded = Math.round(convertedVal / 50) * 50;
+                        formattedPayout = `${userConfig.currency} ${rounded.toLocaleString()}`;
+                    } else {
+                        const rounded = Math.round(convertedVal);
+                        formattedPayout = `${userConfig.currency} ${rounded.toLocaleString()}`;
+                    }
+
+                    const card = document.createElement("div");
+                    card.className = "learner-card";
+
+                    card.innerHTML = `
+                        <div>
+                            <div class="learner-header">
+                                <div class="avatar-container">
+                                    <img src="${photo}" alt="${name}">
+                                </div>
+                                <div class="learner-meta">
+                                    <h3>${name}</h3>
+                                    <div class="online-status">
+                                        <div class="online-dot"></div> Online
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="lesson-request-bar">
+                                <i class="fa-solid fa-graduation-cap request-icon"></i>
+                                <div class="request-content">
+                                    <strong class="request-lang-text">🎓 Wants to learn from you</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="payout-row">
+                            <div class="payout-info">
+                                <span class="payout-sub">YOU WILL EARN</span>
+                                <span class="payout-val">${formattedPayout}</span>
+                            </div>
+                            <a href="https://lipahub.com/register.php?ref=VivianKE" target="_blank" rel="noopener" class="btn-start-lesson">
+                                Start Lesson <i class="fa-solid fa-arrow-right"></i>
+                            </a>
+                        </div>
+                    `;
+
+                    grid.appendChild(card);
+                }
+
+                grid.classList.remove("faded");
+            }, 300);
+        }
+
+        // ROTATION TIMER
+        let countdown = 60;
+        function startRotationTimer() {
+            const timerEl = document.getElementById("timer-count");
+            setInterval(() => {
+                countdown--;
+                if (timerEl) timerEl.textContent = countdown;
+                if (countdown <= 0) {
+                    countdown = 60;
+                    generateLearnerCards();
+                }
+            }, 1000);
+        }
+
+        // LIVE WITHDRAWAL TOAST NOTIFICATIONS
+        function startToastTicker() {
+            const container = document.getElementById("toast-container");
+            
+            const triggerNotification = () => {
+                const countryKeys = Object.keys(COUNTRY_CONFIG);
+                const randomCountryKey = countryKeys[Math.floor(Math.random() * countryKeys.length)];
+                const cConfig = COUNTRY_CONFIG[randomCountryKey];
+
+                const baseWithdrawalKsh = Math.floor(800 + Math.random() * (15000 - 800 + 1));
+                const convertedAmt = baseWithdrawalKsh * cConfig.baseMult;
+                
+                let formattedWithdrawal = "";
+                if (cConfig.currency === 'USD') {
+                    formattedWithdrawal = `$${convertedAmt.toFixed(2)}`;
+                } else if (convertedAmt > 1000) {
+                    const rounded = Math.round(convertedAmt / 100) * 100;
+                    formattedWithdrawal = `${cConfig.currency} ${rounded.toLocaleString()}`;
+                } else {
+                    const rounded = Math.round(convertedAmt);
+                    formattedWithdrawal = `${cConfig.currency} ${rounded.toLocaleString()}`;
+                }
+
+                const randName = USERNAME_POOL[Math.floor(Math.random() * USERNAME_POOL.length)];
+
+                const toast = document.createElement("div");
+                toast.className = "toast-card";
+                toast.innerHTML = `
+                    <i class="fa-solid fa-circle-check toast-icon"></i>
+                    <div class="toast-text-content">
+                        <span><strong>${randName}</strong> ${cConfig.flag} withdrew <strong>${formattedWithdrawal}</strong>.</span>
+                        <span style="color: var(--text-muted); font-size: 0.78rem;">From teaching African languages.</span>
+                    </div>
+                `;
+                container.appendChild(toast);
+
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateY(15px)';
+                    toast.style.transition = 'all 0.5s ease';
+                    setTimeout(() => toast.remove(), 500);
+                }, 4500);
+
+                const nextInterval = Math.floor(30000 + Math.random() * 30001);
+                setTimeout(triggerNotification, nextInterval);
+            };
+
+            setTimeout(triggerNotification, 30000);
+        }
+
+        // EXPLORE LANGUAGES GRID
+        function renderExploreGrid() {
+            const grid = document.getElementById("explore-grid");
+            grid.innerHTML = "";
+            ALL_EXPLORE_LANGUAGES.forEach(item => {
+                const card = document.createElement("div");
+                card.className = "explore-card";
+                card.innerHTML = `
+                    <div>
+                        <div class="explore-top">
+                            <span class="explore-flag">${item.flag}</span>
+                            <span class="explore-name">${item.name}</span>
+                        </div>
+                        <p class="explore-desc">${item.desc}</p>
+                    </div>
+                    <a href="https://lipahub.com/register.php?ref=VivianKE" target="_blank" rel="noopener" class="btn-teach-sm">Teach This Language</a>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // ANIMATED STATS COUNTERS
+        function animateCounters() {
+            const elements = [
+                { id: "stat-requests", end: 1480 },
+                { id: "stat-teachers", end: 3250 },
+                { id: "stat-langs", end: 45 },
+                { id: "stat-today", end: 890 }
+            ];
+
+            elements.forEach(item => {
+                const el = document.getElementById(item.id);
+                if (!el) return;
+                let start = 0;
+                const step = Math.ceil(item.end / 50);
+                const timer = setInterval(() => {
+                    start += step;
+                    if (start >= item.end) {
+                        el.textContent = item.end.toLocaleString() + "+";
+                        clearInterval(timer);
+                    } else {
+                        el.textContent = start.toLocaleString() + "+";
+                    }
+                }, 30);
+            });
+        }
+    </script>
+</body>
+</html>
