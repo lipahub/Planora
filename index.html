@@ -38,13 +38,13 @@
   <!-- TOP NAVIGATION BAR -->
   <header class="sticky top-0 z-40 border-b border-border bg-surface/95 backdrop-blur">
     <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-      <button onclick="navigate('home')" class="flex items-center gap-2.5 text-ink">
+      <button onclick="state.user ? navigate('home') : openAuth('signup')" class="flex items-center gap-2.5 text-ink">
         <div class="flex h-8 w-8 items-center justify-center bg-ink text-white font-mono text-xs font-bold">P</div>
         <span class="text-lg font-semibold tracking-widest uppercase">Planora</span>
       </button>
 
-      <!-- Desktop Navigation -->
-      <nav class="hidden md:flex items-center gap-7 text-sm font-medium">
+      <!-- Desktop Navigation (Only visible once signed in) -->
+      <nav id="desktop-main-nav" class="hidden items-center gap-7 text-sm font-medium">
         <button onclick="navigate('home')" class="nav-link text-muted hover:text-ink" data-view="home">Home</button>
         <button onclick="navigate('courses')" class="nav-link text-muted hover:text-ink" data-view="courses">Explore Courses</button>
         <button onclick="navigate('courses', { focusCat: true })" class="text-muted hover:text-ink">Categories</button>
@@ -53,19 +53,19 @@
       </nav>
 
       <!-- Country/Currency & Auth Controls -->
-      <div class="hidden md:flex items-center gap-4">
-        <div class="flex items-center gap-1.5 border border-border bg-canvas px-2.5 py-1 text-xs">
+      <div class="flex items-center gap-2.5 sm:gap-4">
+        <div class="hidden sm:flex items-center gap-1.5 border border-border bg-canvas px-2.5 py-1 text-xs">
           <span class="text-accent font-mono">REGION</span>
           <select id="desktop-region-select" onchange="changeRegion(this.value)" class="bg-transparent font-mono text-xs font-medium text-ink focus:outline-none cursor-pointer"></select>
         </div>
 
-        <div id="auth-controls-desktop" class="flex items-center gap-3"></div>
-      </div>
+        <div id="auth-controls-desktop" class="flex items-center gap-2 sm:gap-3"></div>
 
-      <!-- Mobile Menu Toggle -->
-      <button onclick="toggleMobileMenu()" class="md:hidden border border-border px-2.5 py-1.5 text-xs font-mono text-ink">
-        MENU
-      </button>
+        <!-- Mobile Menu Toggle (Only visible once signed in) -->
+        <button id="mobile-menu-toggle" onclick="toggleMobileMenu()" class="hidden border border-border px-2.5 py-1.5 text-xs font-mono text-ink">
+          MENU
+        </button>
+      </div>
     </div>
 
     <!-- Mobile Navigation Drawer -->
@@ -106,6 +106,7 @@
     // =========================================================================
     const SUPABASE_URL = 'https://rxqntupwrdnnmxhshoiu.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_Y-dB99tSHH1NgU9h15nHpQ_aK-4r__y';
+    const SITE_REDIRECT_URL = 'https://lipahub.github.io/Planora/';
 
     const isSupabaseConfigured =
       SUPABASE_URL.startsWith('https://') && SUPABASE_ANON_KEY.length > 20;
@@ -115,21 +116,211 @@
       : null;
 
     // =========================================================================
-    // 2. INTERNATIONAL COUNTRY & CURRENCY ENGINE
+    // 2. COMPLETE LIST OF ALL COUNTRIES & CURRENCY ENGINE
     // =========================================================================
-    const REGIONS = [
-      { code: 'KE', name: 'Kenya', currency: 'KES', symbol: 'KSh' },
+    const ALL_COUNTRIES = [
+      { code: 'AF', name: 'Afghanistan', currency: 'AFN', symbol: '؋' },
+      { code: 'AL', name: 'Albania', currency: 'ALL', symbol: 'L' },
+      { code: 'DZ', name: 'Algeria', currency: 'DZD', symbol: 'د.ج' },
+      { code: 'AD', name: 'Andorra', currency: 'EUR', symbol: '€' },
+      { code: 'AO', name: 'Angola', currency: 'AOA', symbol: 'Kz' },
+      { code: 'AG', name: 'Antigua and Barbuda', currency: 'XCD', symbol: '$' },
+      { code: 'AR', name: 'Argentina', currency: 'ARS', symbol: '$' },
+      { code: 'AM', name: 'Armenia', currency: 'AMD', symbol: '֏' },
+      { code: 'AU', name: 'Australia', currency: 'AUD', symbol: 'A$' },
+      { code: 'AT', name: 'Austria', currency: 'EUR', symbol: '€' },
+      { code: 'AZ', name: 'Azerbaijan', currency: 'AZN', symbol: '₼' },
+      { code: 'BS', name: 'Bahamas', currency: 'BSD', symbol: '$' },
+      { code: 'BH', name: 'Bahrain', currency: 'BHD', symbol: '.د.ب' },
+      { code: 'BD', name: 'Bangladesh', currency: 'BDT', symbol: '৳' },
+      { code: 'BB', name: 'Barbados', currency: 'BBD', symbol: '$' },
+      { code: 'BY', name: 'Belarus', currency: 'BYN', symbol: 'Br' },
+      { code: 'BE', name: 'Belgium', currency: 'EUR', symbol: '€' },
+      { code: 'BZ', name: 'Belize', currency: 'BZD', symbol: 'BZ$' },
+      { code: 'BJ', name: 'Benin', currency: 'XOF', symbol: 'CFA' },
+      { code: 'BT', name: 'Bhutan', currency: 'BTN', symbol: 'Nu.' },
+      { code: 'BO', name: 'Bolivia', currency: 'BOB', symbol: 'Bs.' },
+      { code: 'BA', name: 'Bosnia and Herzegovina', currency: 'BAM', symbol: 'KM' },
+      { code: 'BW', name: 'Botswana', currency: 'BWP', symbol: 'P' },
+      { code: 'BR', name: 'Brazil', currency: 'BRL', symbol: 'R$' },
+      { code: 'BN', name: 'Brunei', currency: 'BND', symbol: '$' },
+      { code: 'BG', name: 'Bulgaria', currency: 'BGN', symbol: 'лв' },
+      { code: 'BF', name: 'Burkina Faso', currency: 'XOF', symbol: 'CFA' },
+      { code: 'BI', name: 'Burundi', currency: 'BIF', symbol: 'FBu' },
+      { code: 'CV', name: 'Cabo Verde', currency: 'CVE', symbol: '$' },
+      { code: 'KH', name: 'Cambodia', currency: 'KHR', symbol: '៛' },
+      { code: 'CM', name: 'Cameroon', currency: 'XAF', symbol: 'FCFA' },
+      { code: 'CA', name: 'Canada', currency: 'CAD', symbol: 'CA$' },
+      { code: 'CF', name: 'Central African Republic', currency: 'XAF', symbol: 'FCFA' },
+      { code: 'TD', name: 'Chad', currency: 'XAF', symbol: 'FCFA' },
+      { code: 'CL', name: 'Chile', currency: 'CLP', symbol: '$' },
+      { code: 'CN', name: 'China', currency: 'CNY', symbol: '¥' },
+      { code: 'CO', name: 'Colombia', currency: 'COP', symbol: '$' },
+      { code: 'KM', name: 'Comoros', currency: 'KMF', symbol: 'CF' },
+      { code: 'CG', name: 'Congo (Republic)', currency: 'XAF', symbol: 'FCFA' },
+      { code: 'CD', name: 'Congo (Democratic Republic)', currency: 'CDF', symbol: 'FC' },
+      { code: 'CR', name: 'Costa Rica', currency: 'CRC', symbol: '₡' },
+      { code: 'CI', name: "Côte d'Ivoire", currency: 'XOF', symbol: 'CFA' },
+      { code: 'HR', name: 'Croatia', currency: 'EUR', symbol: '€' },
+      { code: 'CU', name: 'Cuba', currency: 'CUP', symbol: '$' },
+      { code: 'CY', name: 'Cyprus', currency: 'EUR', symbol: '€' },
+      { code: 'CZ', name: 'Czech Republic', currency: 'CZK', symbol: 'Kč' },
+      { code: 'DK', name: 'Denmark', currency: 'DKK', symbol: 'kr' },
+      { code: 'DJ', name: 'Djibouti', currency: 'DJF', symbol: 'Fdj' },
+      { code: 'DM', name: 'Dominica', currency: 'XCD', symbol: '$' },
+      { code: 'DO', name: 'Dominican Republic', currency: 'DOP', symbol: 'RD$' },
+      { code: 'EC', name: 'Ecuador', currency: 'USD', symbol: '$' },
+      { code: 'EG', name: 'Egypt', currency: 'EGP', symbol: 'E£' },
+      { code: 'SV', name: 'El Salvador', currency: 'USD', symbol: '$' },
+      { code: 'GQ', name: 'Equatorial Guinea', currency: 'XAF', symbol: 'FCFA' },
+      { code: 'ER', name: 'Eritrea', currency: 'ERN', symbol: 'Nfk' },
+      { code: 'EE', name: 'Estonia', currency: 'EUR', symbol: '€' },
+      { code: 'SZ', name: 'Eswatini', currency: 'SZL', symbol: 'L' },
+      { code: 'ET', name: 'Ethiopia', currency: 'ETB', symbol: 'Br' },
+      { code: 'FJ', name: 'Fiji', currency: 'FJD', symbol: '$' },
+      { code: 'FI', name: 'Finland', currency: 'EUR', symbol: '€' },
+      { code: 'FR', name: 'France', currency: 'EUR', symbol: '€' },
+      { code: 'GA', name: 'Gabon', currency: 'XAF', symbol: 'FCFA' },
+      { code: 'GM', name: 'Gambia', currency: 'GMD', symbol: 'D' },
+      { code: 'GE', name: 'Georgia', currency: 'GEL', symbol: '₾' },
+      { code: 'DE', name: 'Germany', currency: 'EUR', symbol: '€' },
       { code: 'GH', name: 'Ghana', currency: 'GHS', symbol: 'GH₵' },
-      { code: 'US', name: 'United States', currency: 'USD', symbol: '$' },
-      { code: 'GB', name: 'United Kingdom', currency: 'GBP', symbol: '£' },
+      { code: 'GR', name: 'Greece', currency: 'EUR', symbol: '€' },
+      { code: 'GD', name: 'Grenada', currency: 'XCD', symbol: '$' },
+      { code: 'GT', name: 'Guatemala', currency: 'GTQ', symbol: 'Q' },
+      { code: 'GN', name: 'Guinea', currency: 'GNF', symbol: 'FG' },
+      { code: 'GW', name: 'Guinea-Bissau', currency: 'XOF', symbol: 'CFA' },
+      { code: 'GY', name: 'Guyana', currency: 'GYD', symbol: '$' },
+      { code: 'HT', name: 'Haiti', currency: 'HTG', symbol: 'G' },
+      { code: 'HN', name: 'Honduras', currency: 'HNL', symbol: 'L' },
+      { code: 'HU', name: 'Hungary', currency: 'HUF', symbol: 'Ft' },
+      { code: 'IS', name: 'Iceland', currency: 'ISK', symbol: 'kr' },
+      { code: 'IN', name: 'India', currency: 'INR', symbol: '₹' },
+      { code: 'ID', name: 'Indonesia', currency: 'IDR', symbol: 'Rp' },
+      { code: 'IR', name: 'Iran', currency: 'IRR', symbol: '﷼' },
+      { code: 'IQ', name: 'Iraq', currency: 'IQD', symbol: 'ع.د' },
+      { code: 'IE', name: 'Ireland', currency: 'EUR', symbol: '€' },
+      { code: 'IL', name: 'Israel', currency: 'ILS', symbol: '₪' },
+      { code: 'IT', name: 'Italy', currency: 'EUR', symbol: '€' },
+      { code: 'JM', name: 'Jamaica', currency: 'JMD', symbol: 'J$' },
+      { code: 'JP', name: 'Japan', currency: 'JPY', symbol: '¥' },
+      { code: 'JO', name: 'Jordan', currency: 'JOD', symbol: 'JD' },
+      { code: 'KZ', name: 'Kazakhstan', currency: 'KZT', symbol: '₸' },
+      { code: 'KE', name: 'Kenya', currency: 'KES', symbol: 'KSh' },
+      { code: 'KI', name: 'Kiribati', currency: 'AUD', symbol: '$' },
+      { code: 'KP', name: 'Korea (North)', currency: 'KPW', symbol: '₩' },
+      { code: 'KR', name: 'Korea (South)', currency: 'KRW', symbol: '₩' },
+      { code: 'KW', name: 'Kuwait', currency: 'KWD', symbol: 'KD' },
+      { code: 'KG', name: 'Kyrgyzstan', currency: 'KGS', symbol: 'сом' },
+      { code: 'LA', name: 'Laos', currency: 'LAK', symbol: '₭' },
+      { code: 'LV', name: 'Latvia', currency: 'EUR', symbol: '€' },
+      { code: 'LB', name: 'Lebanon', currency: 'LBP', symbol: '£' },
+      { code: 'LS', name: 'Lesotho', currency: 'LSL', symbol: 'L' },
+      { code: 'LR', name: 'Liberia', currency: 'LRD', symbol: '$' },
+      { code: 'LY', name: 'Libya', currency: 'LYD', symbol: 'LD' },
+      { code: 'LI', name: 'Liechtenstein', currency: 'CHF', symbol: 'CHF' },
+      { code: 'LT', name: 'Lithuania', currency: 'EUR', symbol: '€' },
+      { code: 'LU', name: 'Luxembourg', currency: 'EUR', symbol: '€' },
+      { code: 'MG', name: 'Madagascar', currency: 'MGA', symbol: 'Ar' },
+      { code: 'MW', name: 'Malawi', currency: 'MWK', symbol: 'MK' },
+      { code: 'MY', name: 'Malaysia', currency: 'MYR', symbol: 'RM' },
+      { code: 'MV', name: 'Maldives', currency: 'MVR', symbol: 'Rf' },
+      { code: 'ML', name: 'Mali', currency: 'XOF', symbol: 'CFA' },
+      { code: 'MT', name: 'Malta', currency: 'EUR', symbol: '€' },
+      { code: 'MH', name: 'Marshall Islands', currency: 'USD', symbol: '$' },
+      { code: 'MR', name: 'Mauritania', currency: 'MRU', symbol: 'UM' },
+      { code: 'MU', name: 'Mauritius', currency: 'MUR', symbol: '₨' },
+      { code: 'MX', name: 'Mexico', currency: 'MXN', symbol: '$' },
+      { code: 'FM', name: 'Micronesia', currency: 'USD', symbol: '$' },
+      { code: 'MD', name: 'Moldova', currency: 'MDL', symbol: 'L' },
+      { code: 'MC', name: 'Monaco', currency: 'EUR', symbol: '€' },
+      { code: 'MN', name: 'Mongolia', currency: 'MNT', symbol: '₮' },
+      { code: 'ME', name: 'Montenegro', currency: 'EUR', symbol: '€' },
+      { code: 'MA', name: 'Morocco', currency: 'MAD', symbol: 'MAD' },
+      { code: 'MZ', name: 'Mozambique', currency: 'MZN', symbol: 'MT' },
+      { code: 'MM', name: 'Myanmar', currency: 'MMK', symbol: 'K' },
+      { code: 'NA', name: 'Namibia', currency: 'NAD', symbol: '$' },
+      { code: 'NR', name: 'Nauru', currency: 'AUD', symbol: '$' },
+      { code: 'NP', name: 'Nepal', currency: 'NPR', symbol: '₨' },
+      { code: 'NL', name: 'Netherlands', currency: 'EUR', symbol: '€' },
+      { code: 'NZ', name: 'New Zealand', currency: 'NZD', symbol: 'NZ$' },
+      { code: 'NI', name: 'Nicaragua', currency: 'NIO', symbol: 'C$' },
+      { code: 'NE', name: 'Niger', currency: 'XOF', symbol: 'CFA' },
       { code: 'NG', name: 'Nigeria', currency: 'NGN', symbol: '₦' },
+      { code: 'MK', name: 'North Macedonia', currency: 'MKD', symbol: 'ден' },
+      { code: 'NO', name: 'Norway', currency: 'NOK', symbol: 'kr' },
+      { code: 'OM', name: 'Oman', currency: 'OMR', symbol: '﷼' },
+      { code: 'PK', name: 'Pakistan', currency: 'PKR', symbol: '₨' },
+      { code: 'PW', name: 'Palau', currency: 'USD', symbol: '$' },
+      { code: 'PS', name: 'Palestine', currency: 'ILS', symbol: '₪' },
+      { code: 'PA', name: 'Panama', currency: 'PAB', symbol: 'B/.' },
+      { code: 'PG', name: 'Papua New Guinea', currency: 'PGK', symbol: 'K' },
+      { code: 'PY', name: 'Paraguay', currency: 'PYG', symbol: 'Gs' },
+      { code: 'PE', name: 'Peru', currency: 'PEN', symbol: 'S/.' },
+      { code: 'PH', name: 'Philippines', currency: 'PHP', symbol: '₱' },
+      { code: 'PL', name: 'Poland', currency: 'PLN', symbol: 'zł' },
+      { code: 'PT', name: 'Portugal', currency: 'EUR', symbol: '€' },
+      { code: 'QA', name: 'Qatar', currency: 'QAR', symbol: '﷼' },
+      { code: 'RO', name: 'Romania', currency: 'RON', symbol: 'lei' },
+      { code: 'RU', name: 'Russia', currency: 'RUB', symbol: '₽' },
+      { code: 'RW', name: 'Rwanda', currency: 'RWF', symbol: 'FRw' },
+      { code: 'KN', name: 'Saint Kitts and Nevis', currency: 'XCD', symbol: '$' },
+      { code: 'LC', name: 'Saint Lucia', currency: 'XCD', symbol: '$' },
+      { code: 'VC', name: 'Saint Vincent and the Grenadines', currency: 'XCD', symbol: '$' },
+      { code: 'WS', name: 'Samoa', currency: 'WST', symbol: 'WS$' },
+      { code: 'SM', name: 'San Marino', currency: 'EUR', symbol: '€' },
+      { code: 'ST', name: 'São Tomé and Príncipe', currency: 'STN', symbol: 'Db' },
+      { code: 'SA', name: 'Saudi Arabia', currency: 'SAR', symbol: '﷼' },
+      { code: 'SN', name: 'Senegal', currency: 'XOF', symbol: 'CFA' },
+      { code: 'RS', name: 'Serbia', currency: 'RSD', symbol: 'Дин.' },
+      { code: 'SC', name: 'Seychelles', currency: 'SCR', symbol: '₨' },
+      { code: 'SL', name: 'Sierra Leone', currency: 'SLL', symbol: 'Le' },
+      { code: 'SG', name: 'Singapore', currency: 'SGD', symbol: 'S$' },
+      { code: 'SK', name: 'Slovakia', currency: 'EUR', symbol: '€' },
+      { code: 'SI', name: 'Slovenia', currency: 'EUR', symbol: '€' },
+      { code: 'SB', name: 'Solomon Islands', currency: 'SBD', symbol: '$' },
+      { code: 'SO', name: 'Somalia', currency: 'SOS', symbol: 'S' },
       { code: 'ZA', name: 'South Africa', currency: 'ZAR', symbol: 'R' },
+      { code: 'SS', name: 'South Sudan', currency: 'SSP', symbol: '£' },
+      { code: 'ES', name: 'Spain', currency: 'EUR', symbol: '€' },
+      { code: 'LK', name: 'Sri Lanka', currency: 'LKR', symbol: '₨' },
+      { code: 'SD', name: 'Sudan', currency: 'SDG', symbol: 'ج.س.' },
+      { code: 'SR', name: 'Suriname', currency: 'SRD', symbol: '$' },
+      { code: 'SE', name: 'Sweden', currency: 'SEK', symbol: 'kr' },
+      { code: 'CH', name: 'Switzerland', currency: 'CHF', symbol: 'CHF' },
+      { code: 'SY', name: 'Syria', currency: 'SYP', symbol: '£' },
+      { code: 'TW', name: 'Taiwan', currency: 'TWD', symbol: 'NT$' },
+      { code: 'TJ', name: 'Tajikistan', currency: 'TJS', symbol: 'SM' },
       { code: 'TZ', name: 'Tanzania', currency: 'TZS', symbol: 'TSh' },
-      { code: 'UG', name: 'Uganda', currency: 'UGX', symbol: 'USh' }
+      { code: 'TH', name: 'Thailand', currency: 'THB', symbol: '฿' },
+      { code: 'TL', name: 'Timor-Leste', currency: 'USD', symbol: '$' },
+      { code: 'TG', name: 'Togo', currency: 'XOF', symbol: 'CFA' },
+      { code: 'TO', name: 'Tonga', currency: 'TOP', symbol: 'T$' },
+      { code: 'TT', name: 'Trinidad and Tobago', currency: 'TTD', symbol: 'TT$' },
+      { code: 'TN', name: 'Tunisia', currency: 'TND', symbol: 'د.ت' },
+      { code: 'TR', name: 'Turkey', currency: 'TRY', symbol: '₺' },
+      { code: 'TM', name: 'Turkmenistan', currency: 'TMT', symbol: 'T' },
+      { code: 'TV', name: 'Tuvalu', currency: 'AUD', symbol: '$' },
+      { code: 'UG', name: 'Uganda', currency: 'UGX', symbol: 'USh' },
+      { code: 'UA', name: 'Ukraine', currency: 'UAH', symbol: '₴' },
+      { code: 'AE', name: 'United Arab Emirates', currency: 'AED', symbol: 'د.إ' },
+      { code: 'GB', name: 'United Kingdom', currency: 'GBP', symbol: '£' },
+      { code: 'US', name: 'United States', currency: 'USD', symbol: '$' },
+      { code: 'UY', name: 'Uruguay', currency: 'UYU', symbol: '$U' },
+      { code: 'UZ', name: 'Uzbekistan', currency: 'UZS', symbol: 'лв' },
+      { code: 'VU', name: 'Vanuatu', currency: 'VUV', symbol: 'VT' },
+      { code: 'VA', name: 'Vatican City', currency: 'EUR', symbol: '€' },
+      { code: 'VE', name: 'Venezuela', currency: 'VES', symbol: 'Bs' },
+      { code: 'VN', name: 'Vietnam', currency: 'VND', symbol: '₫' },
+      { code: 'YE', name: 'Yemen', currency: 'YER', symbol: '﷼' },
+      { code: 'ZM', name: 'Zambia', currency: 'ZMW', symbol: 'ZK' },
+      { code: 'ZW', name: 'Zimbabwe', currency: 'ZWL', symbol: '$' }
     ];
 
+    const DEFAULT_US_REGION = ALL_COUNTRIES.find((c) => c.code === 'US');
+
     // =========================================================================
-    // 3. INITIAL DEMONSTRATION CONTENT (Used automatically if DB is empty/unconnected)
+    // 3. INITIAL DEMONSTRATION CONTENT
     // =========================================================================
     const DEFAULT_CATEGORIES = [
       { id: 'cat-1', name: 'Archicad Basics', description: 'Interface mastery, workspace setup, navigation, and BIM fundamentals.' },
@@ -244,14 +435,17 @@
     ];
 
     // =========================================================================
-    // 4. APPLICATION STATE
+    // 4. APPLICATION STATE (DEFAULT TO REGISTRATION PAGE)
     // =========================================================================
     const state = {
-      view: 'home',
+      view: 'login',       // Always starts on registration/login until authenticated
+      authTab: 'signup',   // Default directly to Sign Up form
+      authBannerNotice: '',
+      pendingConfirmEmail: '',
       selectedCourseId: null,
       activeLessonIndex: 0,
       user: null,
-      region: REGIONS[2], // Default US/USD until auto-detected
+      region: DEFAULT_US_REGION,
       siteSettings: {
         hero_headline: 'Master Architectural Design, One Lesson at a Time.',
         hero_subheadline: 'Planora provides practical Archicad tutorials to help learners improve their architectural drawing and design skills.',
@@ -269,17 +463,43 @@
     };
 
     // =========================================================================
-    // 5. INITIALIZATION & DATA SYNC
+    // 5. INITIALIZATION & EMAIL CONFIRMATION CALLBACK HANDLER
     // =========================================================================
     async function initApp() {
       populateRegionSelectors();
       await detectVisitorRegion();
+      await handleEmailConfirmationRedirect();
       await syncAuthAndData();
+
+      // Enforce strict gate: if signed in & verified, go to home; otherwise stay on registration
+      if (state.user) {
+        if (state.view === 'login') state.view = 'home';
+      } else {
+        state.view = 'login';
+      }
+
       render();
     }
 
+    async function handleEmailConfirmationRedirect() {
+      if (!sb) return;
+      const hash = window.location.hash || '';
+      const search = window.location.search || '';
+      if (hash.includes('access_token=') || hash.includes('type=signup') || search.includes('code=')) {
+        const { data: { user } } = await sb.auth.getUser();
+        if (user && user.email_confirmed_at) {
+          await sb.auth.signOut();
+          window.history.replaceState({}, document.title, window.location.pathname);
+          state.authTab = 'login';
+          state.pendingConfirmEmail = user.email || '';
+          state.authBannerNotice = 'Email verified! Your account is now active — please log in below.';
+          state.view = 'login';
+        }
+      }
+    }
+
     function populateRegionSelectors() {
-      const optionsHtml = REGIONS.map(
+      const optionsHtml = ALL_COUNTRIES.map(
         (r) => `<option value="${r.code}">${r.code} · ${r.currency}</option>`
       ).join('');
       document.getElementById('desktop-region-select').innerHTML = optionsHtml;
@@ -306,7 +526,7 @@
     }
 
     function applyRegion(countryCode) {
-      const found = REGIONS.find((r) => r.code === countryCode.toUpperCase()) || REGIONS[2];
+      const found = ALL_COUNTRIES.find((r) => r.code === countryCode.toUpperCase()) || DEFAULT_US_REGION;
       state.region = found;
       localStorage.setItem('planora_country_code', found.code);
       document.getElementById('desktop-region-select').value = found.code;
@@ -330,7 +550,16 @@
       if (!sb) return;
 
       const { data: authData } = await sb.auth.getUser();
-      state.user = authData?.user || null;
+      const currentUser = authData?.user || null;
+
+      if (currentUser && !currentUser.email_confirmed_at) {
+        await sb.auth.signOut();
+        state.user = null;
+      } else {
+        state.user = currentUser;
+      }
+
+      if (!state.user) return;
 
       const [{ data: settings }, { data: cats }, { data: dbCourses }] = await Promise.all([
         sb.from('site_settings').select('*').eq('id', 1).single(),
@@ -348,27 +577,25 @@
         }));
       }
 
-      if (state.user) {
-        const [{ data: prog }, { data: enr }] = await Promise.all([
-          sb.from('lesson_progress').select('*').eq('user_id', state.user.id),
-          sb.from('enrollments').select('course_id').eq('user_id', state.user.id)
-        ]);
-        if (prog) {
-          prog.forEach((p) => {
-            state.progressMap[p.lesson_id] = {
-              watched_seconds: p.watched_seconds,
-              is_completed: p.is_completed
-            };
-          });
-        }
-        if (enr) {
-          state.enrollments = enr.map((e) => e.course_id);
-        }
+      const [{ data: prog }, { data: enr }] = await Promise.all([
+        sb.from('lesson_progress').select('*').eq('user_id', state.user.id),
+        sb.from('enrollments').select('course_id').eq('user_id', state.user.id)
+      ]);
+      if (prog) {
+        prog.forEach((p) => {
+          state.progressMap[p.lesson_id] = {
+            watched_seconds: p.watched_seconds,
+            is_completed: p.is_completed
+          };
+        });
+      }
+      if (enr) {
+        state.enrollments = enr.map((e) => e.course_id);
       }
     }
 
     // =========================================================================
-    // 6. HELPERS & NAVIGATION
+    // 6. HELPERS & STRICT NAVIGATION GUARD
     // =========================================================================
     function formatDuration(sec) {
       if (!sec || sec <= 0) return '0m';
@@ -391,7 +618,22 @@
       document.getElementById('mobile-menu').classList.toggle('hidden');
     }
 
+    function openAuth(tab = 'signup') {
+      state.authTab = tab;
+      state.view = 'login';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      render();
+    }
+
     function navigate(view, opts = {}) {
+      // Block access to any lesson, course, or page if not logged in
+      if (!state.user) {
+        state.view = 'login';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        render();
+        return;
+      }
+
       state.view = view;
       if (opts.courseId) state.selectedCourseId = opts.courseId;
       if (typeof opts.lessonIndex === 'number') state.activeLessonIndex = opts.lessonIndex;
@@ -406,6 +648,12 @@
       renderAuthHeader();
       const root = document.getElementById('app-root');
 
+      // Hard lock: never render any content or lessons without a verified signed-in user
+      if (!state.user) {
+        root.innerHTML = renderAuthView();
+        return;
+      }
+
       if (state.view === 'home') root.innerHTML = renderHomeView();
       else if (state.view === 'courses') root.innerHTML = renderCoursesView();
       else if (state.view === 'course-detail') root.innerHTML = renderCourseDetailView();
@@ -414,16 +662,23 @@
         attachVideoListeners();
       }
       else if (state.view === 'dashboard') root.innerHTML = renderDashboardView();
-      else if (state.view === 'login') root.innerHTML = renderAuthView();
       else if (state.view === 'about') root.innerHTML = renderAboutView();
       else if (state.view === 'contact') root.innerHTML = renderContactView();
+      else root.innerHTML = renderHomeView();
     }
 
     function renderAuthHeader() {
       const desktopEl = document.getElementById('auth-controls-desktop');
       const mobileEl = document.getElementById('auth-controls-mobile');
+      const desktopMainNav = document.getElementById('desktop-main-nav');
+      const mobileMenuToggle = document.getElementById('mobile-menu-toggle');
 
       if (state.user) {
+        desktopMainNav.classList.remove('hidden');
+        desktopMainNav.classList.add('md:flex');
+        mobileMenuToggle.classList.remove('hidden');
+        mobileMenuToggle.classList.add('md:hidden');
+
         desktopEl.innerHTML = `
           <button onclick="navigate('dashboard')" class="border border-border px-3 py-1.5 text-xs font-medium text-ink hover:bg-canvas">My Learning</button>
           <button onclick="handleLogout()" class="text-xs font-medium text-muted hover:text-ink">Log Out</button>
@@ -433,14 +688,17 @@
           <button onclick="handleLogout()" class="w-full py-2 text-xs text-muted">Log Out</button>
         `;
       } else {
+        // Hide all course/page navigation links while unauthenticated
+        desktopMainNav.classList.add('hidden');
+        desktopMainNav.classList.remove('md:flex');
+        mobileMenuToggle.classList.add('hidden');
+        document.getElementById('mobile-menu').classList.add('hidden');
+
         desktopEl.innerHTML = `
-          <button onclick="navigate('login')" class="text-sm font-medium text-muted hover:text-ink">Log In</button>
-          <button onclick="navigate('login')" class="bg-ink px-4 py-2 text-sm font-medium text-white hover:bg-accent">Sign Up</button>
+          <button onclick="openAuth('signup')" class="px-3 py-1.5 text-xs sm:text-sm font-medium ${state.authTab === 'signup' ? 'bg-ink text-white' : 'text-muted hover:text-ink'}">Sign Up</button>
+          <button onclick="openAuth('login')" class="px-3 py-1.5 text-xs sm:text-sm font-medium ${state.authTab === 'login' ? 'bg-ink text-white' : 'border border-border text-ink hover:bg-canvas'}">Log In</button>
         `;
-        mobileEl.innerHTML = `
-          <button onclick="navigate('login'); toggleMobileMenu()" class="w-full border border-border py-2 text-sm font-medium text-ink">Log In</button>
-          <button onclick="navigate('login'); toggleMobileMenu()" class="w-full bg-ink py-2 text-sm font-medium text-white">Sign Up Free</button>
-        `;
+        mobileEl.innerHTML = '';
       }
     }
 
@@ -494,8 +752,8 @@
                 <button onclick="navigate('courses')" class="bg-ink px-6 py-3.5 text-sm font-medium text-white hover:bg-accent">
                   Explore Tutorials &rarr;
                 </button>
-                <button onclick="navigate('login')" class="border border-border bg-surface px-6 py-3.5 text-sm font-medium text-ink hover:border-ink">
-                  Create Free Student Account
+                <button onclick="navigate('dashboard')" class="border border-border bg-surface px-6 py-3.5 text-sm font-medium text-ink hover:border-ink">
+                  My Learning Dashboard
                 </button>
               </div>
               <div class="pt-4 flex flex-wrap gap-6 text-xs text-muted border-t border-border font-mono">
@@ -694,6 +952,10 @@
     }
 
     async function startCourse(courseId, lessonIndex) {
+      if (!state.user) {
+        openAuth('signup');
+        return;
+      }
       if (!state.enrollments.includes(courseId)) {
         state.enrollments.push(courseId);
         localStorage.setItem('planora_enrollments', JSON.stringify(state.enrollments));
@@ -828,12 +1090,15 @@
 
     function renderDashboardView() {
       const enrolledCourses = state.courses.filter((c) => state.enrollments.includes(c.id));
+      const displayName = state.user?.user_metadata?.full_name || state.user?.email || 'Student';
+      const usernameTag = state.user?.user_metadata?.username ? `@${state.user.user_metadata.username} · ` : '';
+
       return `
         <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 space-y-8">
           <div class="border-b border-border pb-6">
             <p class="font-mono text-xs uppercase text-accent">Student Workspace</p>
             <h1 class="mt-1 text-2xl font-semibold text-ink">My Learning Dashboard</h1>
-            <p class="text-sm text-muted mt-1">${state.user ? state.user.email : 'Local Browser Session (Log in to sync across devices)'}</p>
+            <p class="text-sm text-muted mt-1">${usernameTag}${displayName}</p>
           </div>
 
           ${enrolledCourses.length === 0
@@ -864,57 +1129,281 @@
       `;
     }
 
+    // =========================================================================
+    // 8. DIRECT REGISTRATION & LOGIN GATE VIEW
+    // =========================================================================
     function renderAuthView() {
+      const isSignup = state.authTab === 'signup';
+      const countryOptions = ALL_COUNTRIES.map(
+        (c) => `<option value="${c.code}" ${state.region.code === c.code ? 'selected' : ''}>${c.name}</option>`
+      ).join('');
+
       return `
-        <div class="mx-auto flex min-h-[70vh] max-w-md flex-col justify-center px-4 py-12">
-          <div class="border border-border bg-surface p-8 space-y-5">
+        <div class="mx-auto flex min-h-[78vh] max-w-md flex-col justify-center px-4 py-10">
+          <div class="border border-border bg-surface p-8 space-y-6">
             <div>
-              <p class="font-mono text-xs uppercase text-accent">Planora Student Portal</p>
-              <h1 class="mt-1 text-2xl font-semibold text-ink">Sign In or Create Account</h1>
+              <p class="font-mono text-xs uppercase text-accent">Archicad BIM & Architectural Academy</p>
+              <h1 class="mt-1 text-2xl font-semibold text-ink">${isSignup ? 'Create Free Account' : 'Log In to Planora'}</h1>
+              <p class="mt-1 text-xs text-muted">
+                ${isSignup
+                  ? 'Register to access Archicad video tutorials and lessons. Already registered? Switch to Log In below.'
+                  : 'Sign in with your verified email and password to access courses and lessons.'}
+              </p>
             </div>
-            ${!isSupabaseConfigured ? `<div class="border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">Replace <code>PASTE_YOUR_SUPABASE_ANON_KEY_HERE</code> in index.html with your Supabase publishable / anon key to activate cloud user accounts.</div>` : ''}
-            <div id="auth-feedback" class="hidden border p-3 text-xs"></div>
-            <div class="space-y-3">
-              <input id="auth-name" type="text" placeholder="Full Name (for Sign Up)" class="w-full border border-border bg-canvas px-3 py-2 text-sm" />
-              <input id="auth-email" type="email" placeholder="Email Address" class="w-full border border-border bg-canvas px-3 py-2 text-sm" />
-              <input id="auth-pass" type="password" placeholder="Password (min 6 chars)" class="w-full border border-border bg-canvas px-3 py-2 text-sm" />
-              <div class="grid grid-cols-2 gap-3 pt-2">
-                <button onclick="handleAuthSubmit('login')" class="bg-ink py-2.5 text-xs font-medium text-white hover:bg-accent">Log In</button>
-                <button onclick="handleAuthSubmit('signup')" class="border border-ink py-2.5 text-xs font-medium text-ink hover:bg-canvas">Sign Up</button>
+
+            <!-- Mode Switch Tabs -->
+            <div class="grid grid-cols-2 border border-border bg-canvas p-1 text-xs font-medium">
+              <button type="button" onclick="state.authTab='signup'; state.authBannerNotice=''; render()"
+                      class="py-2 transition-colors ${isSignup ? 'bg-ink text-white font-semibold' : 'text-muted hover:text-ink'}">
+                Sign Up
+              </button>
+              <button type="button" onclick="state.authTab='login'; render()"
+                      class="py-2 transition-colors ${!isSignup ? 'bg-ink text-white font-semibold' : 'text-muted hover:text-ink'}">
+                Log In
+              </button>
+            </div>
+
+            ${state.authBannerNotice ? `
+              <div class="border border-emerald-300 bg-emerald-50 p-3.5 text-xs leading-relaxed text-emerald-900">
+                ${state.authBannerNotice}
               </div>
-            </div>
+            ` : ''}
+
+            <div id="auth-feedback" class="hidden border p-3.5 text-xs leading-relaxed"></div>
+
+            ${isSignup ? `
+              <form onsubmit="handleSignupSubmit(event)" class="space-y-3.5">
+                <div>
+                  <label class="block text-xs font-medium text-ink mb-1">Full Name *</label>
+                  <input id="reg-fullname" type="text" required placeholder="e.g. Amos Mosera Ongeta"
+                         class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none" />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-medium text-ink mb-1">Username *</label>
+                  <input id="reg-username" type="text" required minlength="3" maxlength="30"
+                         placeholder="e.g. amos_arch"
+                         class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none" />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-medium text-ink mb-1">Email Address *</label>
+                  <input id="reg-email" type="email" required placeholder="you@example.com"
+                         class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none" />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-medium text-ink mb-1">Select Country *</label>
+                  <select id="reg-country" required
+                          class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none">
+                    <option value="">-- Select Your Country --</option>
+                    ${countryOptions}
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-medium text-ink mb-1">Password *</label>
+                  <input id="reg-pass" type="password" required minlength="6" placeholder="Minimum 6 characters"
+                         class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none" />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-medium text-ink mb-1">Confirm Password *</label>
+                  <input id="reg-confirm-pass" type="password" required minlength="6" placeholder="Re-enter your password"
+                         class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none" />
+                </div>
+
+                <button id="signup-submit-btn" type="submit"
+                        class="w-full bg-ink py-2.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-accent">
+                  Sign Up & Send Confirmation Link
+                </button>
+              </form>
+
+              <p class="text-center text-xs text-muted pt-1">
+                Already have an account?
+                <button type="button" onclick="state.authTab='login'; render()" class="font-semibold text-ink underline">Log In here</button>
+              </p>
+            ` : `
+              <form onsubmit="handleLoginSubmit(event)" class="space-y-4">
+                <div>
+                  <label class="block text-xs font-medium text-ink mb-1">Email Address</label>
+                  <input id="login-email" type="email" required value="${state.pendingConfirmEmail}" placeholder="you@example.com"
+                         class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none" />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-medium text-ink mb-1">Password</label>
+                  <input id="login-pass" type="password" required placeholder="Enter your password"
+                         class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none" />
+                </div>
+
+                <button id="login-submit-btn" type="submit"
+                        class="w-full bg-ink py-2.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-accent">
+                  Log In to Planora
+                </button>
+              </form>
+
+              <p class="text-center text-xs text-muted pt-1">
+                Don't have an account yet?
+                <button type="button" onclick="state.authTab='signup'; render()" class="font-semibold text-ink underline">Sign Up Free</button>
+              </p>
+            `}
           </div>
         </div>
       `;
     }
 
-    async function handleAuthSubmit(mode) {
-      if (!sb) return;
-      const email = document.getElementById('auth-email').value;
-      const password = document.getElementById('auth-pass').value;
-      const full_name = document.getElementById('auth-name').value;
+    function showAuthFeedback(type, htmlMessage) {
       const fb = document.getElementById('auth-feedback');
-
-      if (mode === 'signup') {
-        const { error } = await sb.auth.signUp({ email, password, options: { data: { full_name } } });
-        fb.className = 'border border-emerald-300 bg-emerald-50 p-3 text-xs text-emerald-900';
-        fb.textContent = error ? error.message : 'Account created! You can now click Log In.';
+      if (!fb) return;
+      fb.classList.remove('hidden');
+      if (type === 'success') {
+        fb.className = 'border border-emerald-300 bg-emerald-50 p-3.5 text-xs leading-relaxed text-emerald-900';
       } else {
-        const { error } = await sb.auth.signInWithPassword({ email, password });
-        if (error) {
-          fb.className = 'border border-red-300 bg-red-50 p-3 text-xs text-red-800';
-          fb.textContent = error.message;
-        } else {
-          await syncAuthAndData();
-          navigate('dashboard');
-        }
+        fb.className = 'border border-red-300 bg-red-50 p-3.5 text-xs leading-relaxed text-red-800';
       }
+      fb.innerHTML = htmlMessage;
+    }
+
+    async function handleSignupSubmit(e) {
+      e.preventDefault();
+      if (!sb) return;
+
+      const full_name = document.getElementById('reg-fullname').value.trim();
+      const username = document.getElementById('reg-username').value.trim().toLowerCase();
+      const email = document.getElementById('reg-email').value.trim();
+      const countryCode = document.getElementById('reg-country').value;
+      const password = document.getElementById('reg-pass').value;
+      const confirmPassword = document.getElementById('reg-confirm-pass').value;
+
+      if (!/^[a-z0-9_]{3,30}$/.test(username)) {
+        showAuthFeedback('error', 'Username must be 3–30 characters using only lowercase letters, numbers, or underscores.');
+        return;
+      }
+
+      if (!countryCode) {
+        showAuthFeedback('error', 'Please select your country from the list.');
+        return;
+      }
+
+      if (password !== confirmPassword) {
+        showAuthFeedback('error', 'Passwords do not match. Please re-enter and confirm your password.');
+        return;
+      }
+
+      const selectedCountry = ALL_COUNTRIES.find((c) => c.code === countryCode) || DEFAULT_US_REGION;
+      const btn = document.getElementById('signup-submit-btn');
+      btn.disabled = true;
+      btn.textContent = 'Sending Confirmation Email...';
+
+      const { data, error } = await sb.auth.signUp({
+        email,
+        password,
+        options: {
+          emailRedirectTo: SITE_REDIRECT_URL,
+          data: {
+            full_name,
+            username,
+            country_code: selectedCountry.code,
+            country_name: selectedCountry.name,
+            preferred_country: selectedCountry.code,
+            preferred_currency: selectedCountry.currency
+          }
+        }
+      });
+
+      btn.disabled = false;
+      btn.textContent = 'Sign Up & Send Confirmation Link';
+
+      if (error) {
+        showAuthFeedback('error', error.message);
+        return;
+      }
+
+      if (data?.session) {
+        await sb.auth.signOut();
+      }
+
+      applyRegion(selectedCountry.code);
+      state.pendingConfirmEmail = email;
+      e.target.reset();
+
+      showAuthFeedback(
+        'success',
+        `<strong>Confirmation link sent to ${email}!</strong><br/>Please open your email inbox (and spam folder) and click the confirmation link before logging in.`
+      );
+    }
+
+    async function resendVerificationEmail(email) {
+      if (!sb || !email) return;
+      const { error } = await sb.auth.resend({
+        type: 'signup',
+        email,
+        options: { emailRedirectTo: SITE_REDIRECT_URL }
+      });
+      if (error) {
+        showAuthFeedback('error', error.message);
+      } else {
+        showAuthFeedback('success', `A fresh confirmation link has been sent to <strong>${email}</strong>. Please verify your email before logging in.`);
+      }
+    }
+
+    async function handleLoginSubmit(e) {
+      e.preventDefault();
+      if (!sb) return;
+
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-pass').value;
+      const btn = document.getElementById('login-submit-btn');
+
+      btn.disabled = true;
+      btn.textContent = 'Signing In...';
+
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+
+      btn.disabled = false;
+      btn.textContent = 'Log In to Planora';
+
+      if (error) {
+        if (error.message.toLowerCase().includes('confirm')) {
+          showAuthFeedback(
+            'error',
+            `Email not confirmed yet. Please click the confirmation link sent to <strong>${email}</strong> before logging in.<br/><button type="button" onclick="resendVerificationEmail('${email.replace(/'/g, "\\'")}')" class="mt-2 underline font-semibold">Resend confirmation email</button>`
+          );
+        } else {
+          showAuthFeedback('error', error.message);
+        }
+        return;
+      }
+
+      if (data?.user && !data.user.email_confirmed_at) {
+        await sb.auth.signOut();
+        showAuthFeedback(
+          'error',
+          `Your email address (<strong>${email}</strong>) is not verified yet. Please click the confirmation link in your email before logging in.<br/><button type="button" onclick="resendVerificationEmail('${email.replace(/'/g, "\\'")}')" class="mt-2 underline font-semibold">Resend confirmation email</button>`
+        );
+        return;
+      }
+
+      if (data?.user) {
+        const meta = data.user.user_metadata || {};
+        await sb.from('profiles').update({
+          full_name: meta.full_name || undefined,
+          preferred_country: meta.preferred_country || state.region.code,
+          preferred_currency: meta.preferred_currency || state.region.currency
+        }).eq('id', data.user.id);
+      }
+
+      await syncAuthAndData();
+      navigate('home');
     }
 
     async function handleLogout() {
       if (sb) await sb.auth.signOut();
       state.user = null;
-      navigate('home');
+      state.authTab = 'login';
+      state.view = 'login';
+      render();
     }
 
     function renderAboutView() {
