@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PLANORA — Archicad & Architectural Design Academy</title>
+  <link rel="icon" type="image/jpeg" href="logo.jpg" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -38,9 +39,8 @@
   <!-- TOP NAVIGATION BAR -->
   <header class="sticky top-0 z-40 border-b border-border bg-surface/95 backdrop-blur">
     <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-      <button onclick="state.user ? navigate('home') : openAuth('signup')" class="flex items-center gap-2.5 text-ink">
-        <div class="flex h-8 w-8 items-center justify-center bg-ink text-white font-mono text-xs font-bold">P</div>
-        <span class="text-lg font-semibold tracking-widest uppercase">Planora</span>
+      <button onclick="state.user ? navigate('home') : openAuth('signup')" class="flex items-center gap-2.5 text-ink focus:outline-none">
+        <img src="logo.jpg" alt="Planora — Design, Learn, Build, Grow" class="h-11 sm:h-12 w-auto object-contain mix-blend-multiply" />
       </button>
 
       <!-- Desktop Navigation (Only visible once signed in) -->
@@ -91,9 +91,9 @@
   <!-- FOOTER -->
   <footer class="border-t border-border bg-surface py-10 mt-16">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-muted">
-      <div>
-        <span class="font-semibold tracking-widest uppercase text-ink">PLANORA</span>
-        <span class="ml-2">— Practical Archicad & Architectural Design Tutorials</span>
+      <div class="flex items-center gap-3">
+        <img src="logo.jpg" alt="Planora" class="h-10 w-auto object-contain mix-blend-multiply" />
+        <span>— Practical Archicad & Architectural Design Tutorials</span>
       </div>
       <div id="footer-region-badge" class="font-mono text-ink"></div>
     </div>
@@ -438,8 +438,8 @@
     // 4. APPLICATION STATE (DEFAULT TO REGISTRATION PAGE)
     // =========================================================================
     const state = {
-      view: 'login',       // Always starts on registration/login until authenticated
-      authTab: 'signup',   // Default directly to Sign Up form
+      view: 'login',
+      authTab: 'signup',
       authBannerNotice: '',
       pendingConfirmEmail: '',
       selectedCourseId: null,
@@ -471,7 +471,6 @@
       await handleEmailConfirmationRedirect();
       await syncAuthAndData();
 
-      // Enforce strict gate: if signed in & verified, go to home; otherwise stay on registration
       if (state.user) {
         if (state.view === 'login') state.view = 'home';
       } else {
@@ -626,7 +625,6 @@
     }
 
     function navigate(view, opts = {}) {
-      // Block access to any lesson, course, or page if not logged in
       if (!state.user) {
         state.view = 'login';
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -648,7 +646,6 @@
       renderAuthHeader();
       const root = document.getElementById('app-root');
 
-      // Hard lock: never render any content or lessons without a verified signed-in user
       if (!state.user) {
         root.innerHTML = renderAuthView();
         return;
@@ -688,7 +685,6 @@
           <button onclick="handleLogout()" class="w-full py-2 text-xs text-muted">Log Out</button>
         `;
       } else {
-        // Hide all course/page navigation links while unauthenticated
         desktopMainNav.classList.add('hidden');
         desktopMainNav.classList.remove('md:flex');
         mobileMenuToggle.classList.add('hidden');
@@ -1141,9 +1137,9 @@
       return `
         <div class="mx-auto flex min-h-[78vh] max-w-md flex-col justify-center px-4 py-10">
           <div class="border border-border bg-surface p-8 space-y-6">
-            <div>
-              <p class="font-mono text-xs uppercase text-accent">Archicad BIM & Architectural Academy</p>
-              <h1 class="mt-1 text-2xl font-semibold text-ink">${isSignup ? 'Create Free Account' : 'Log In to Planora'}</h1>
+            <div class="flex flex-col items-center text-center">
+              <img src="logo.jpg" alt="Planora — Design, Learn, Build, Grow" class="h-24 w-auto object-contain mix-blend-multiply mb-3" />
+              <h1 class="text-xl font-semibold text-ink">${isSignup ? 'Create Free Account' : 'Log In to Planora'}</h1>
               <p class="mt-1 text-xs text-muted">
                 ${isSignup
                   ? 'Register to access Archicad video tutorials and lessons. Already registered? Switch to Log In below.'
