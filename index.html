@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PLANORA — Archicad & Architectural Design Academy</title>
+  <title>PLANORA — Architecture, Engineering, Jobs & Casual Network</title>
   <link rel="icon" type="image/jpeg" href="logo.jpg" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -44,18 +44,18 @@
       </button>
 
       <!-- Desktop Navigation (Only visible once signed in) -->
-      <nav id="desktop-main-nav" class="hidden items-center gap-7 text-sm font-medium">
+      <nav id="desktop-main-nav" class="hidden items-center gap-6 text-sm font-medium">
         <button onclick="navigate('home')" class="nav-link text-muted hover:text-ink" data-view="home">Home</button>
-        <button onclick="navigate('courses')" class="nav-link text-muted hover:text-ink" data-view="courses">Explore Courses</button>
-        <button onclick="navigate('courses', { focusCat: true })" class="text-muted hover:text-ink">Categories</button>
-        <button onclick="navigate('about')" class="nav-link text-muted hover:text-ink" data-view="about">About Us</button>
+        <button onclick="navigate('network')" class="nav-link text-muted hover:text-ink" data-view="network">Jobs & Casuals</button>
+        <button onclick="navigate('courses')" class="nav-link text-muted hover:text-ink" data-view="courses">Archicad Courses</button>
+        <button onclick="navigate('about')" class="nav-link text-muted hover:text-ink" data-view="about">About</button>
         <button onclick="navigate('contact')" class="nav-link text-muted hover:text-ink" data-view="contact">Contact</button>
       </nav>
 
       <!-- Country/Currency & Auth Controls -->
       <div class="flex items-center gap-2.5 sm:gap-4">
         <div class="hidden sm:flex items-center gap-1.5 border border-border bg-canvas px-2.5 py-1 text-xs">
-          <span class="text-accent font-mono">REGION</span>
+          <span class="text-accent font-mono">COUNTRY</span>
           <select id="desktop-region-select" onchange="changeRegion(this.value)" class="bg-transparent font-mono text-xs font-medium text-ink focus:outline-none cursor-pointer"></select>
         </div>
 
@@ -72,9 +72,9 @@
     <div id="mobile-menu" class="hidden border-t border-border bg-surface px-4 py-4 md:hidden space-y-3">
       <div class="flex flex-col space-y-2 text-sm font-medium text-left">
         <button onclick="navigate('home'); toggleMobileMenu()" class="py-1 text-left">Home</button>
-        <button onclick="navigate('courses'); toggleMobileMenu()" class="py-1 text-left">Explore Courses</button>
-        <button onclick="navigate('courses', { focusCat: true }); toggleMobileMenu()" class="py-1 text-left">Categories</button>
-        <button onclick="navigate('about'); toggleMobileMenu()" class="py-1 text-left">About Us</button>
+        <button onclick="navigate('network'); toggleMobileMenu()" class="py-1 text-left">Jobs & Casual Workers</button>
+        <button onclick="navigate('courses'); toggleMobileMenu()" class="py-1 text-left">Archicad Courses</button>
+        <button onclick="navigate('about'); toggleMobileMenu()" class="py-1 text-left">About</button>
         <button onclick="navigate('contact'); toggleMobileMenu()" class="py-1 text-left">Contact</button>
       </div>
       <div class="pt-3 border-t border-border flex items-center justify-between">
@@ -93,7 +93,7 @@
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-muted">
       <div class="flex items-center gap-3">
         <img src="logo.jpg" alt="Planora" class="h-10 w-auto object-contain mix-blend-multiply" />
-        <span>— Practical Archicad & Architectural Design Tutorials</span>
+        <span>— Connecting Professionals, Casual Workers & Archicad Learners</span>
       </div>
       <div id="footer-region-badge" class="font-mono text-ink"></div>
     </div>
@@ -116,8 +116,19 @@
       : null;
 
     // =========================================================================
-    // 2. COMPLETE LIST OF ALL COUNTRIES & CURRENCY ENGINE
+    // 2. SPECIALIZED ROLES / TRADES & COUNTRIES
     // =========================================================================
+    const SPECIALIST_ROLES = [
+      'Architect',
+      'Structural Engineer',
+      'Civil Engineer',
+      'Builder',
+      'Plumber',
+      'Quantity Surveyor',
+      'Lab Technician',
+      'Casual Worker'
+    ];
+
     const ALL_COUNTRIES = [
       { code: 'AF', name: 'Afghanistan', currency: 'AFN', symbol: '؋' },
       { code: 'AL', name: 'Albania', currency: 'ALL', symbol: 'L' },
@@ -320,114 +331,137 @@
     const DEFAULT_US_REGION = ALL_COUNTRIES.find((c) => c.code === 'US');
 
     // =========================================================================
-    // 3. INITIAL DEMONSTRATION CONTENT
+    // 3. SAMPLE JOBS, CASUAL WORKERS & ARCHICAD COURSES
     // =========================================================================
+    const SAMPLE_OPPORTUNITIES = [
+      {
+        id: 'opp-1',
+        category_type: 'Professional Job',
+        role_trade: 'Civil Engineer',
+        title: 'Site Civil Engineer — Highway & Drainage Works',
+        country_code: 'KE',
+        country_name: 'Kenya',
+        location_detail: 'Kitale / Trans-Nzoia Site',
+        description: 'Supervise earthworks, drainage alignment, and material quality checks on site.',
+        contact_info: 'Apply via Planora Member Profile',
+        is_featured_ad: true
+      },
+      {
+        id: 'opp-2',
+        category_type: 'Professional Job',
+        role_trade: 'Architect',
+        title: 'BIM & Residential Architect (Archicad)',
+        country_code: 'CM',
+        country_name: 'Cameroon',
+        location_detail: 'Douala / Yaoundé',
+        description: 'Prepare floor plans, sections, elevations, and 3D presentation views.',
+        contact_info: 'Apply via Planora Member Profile',
+        is_featured_ad: true
+      },
+      {
+        id: 'opp-3',
+        category_type: 'Professional Job',
+        role_trade: 'Structural Engineer',
+        title: 'Structural Engineer — Reinforced Concrete Frame',
+        country_code: 'NG',
+        country_name: 'Nigeria',
+        location_detail: 'Lagos Island',
+        description: 'Review structural drawings, reinforcement schedules, and foundation details.',
+        contact_info: 'Apply via Planora Member Profile',
+        is_featured_ad: false
+      },
+      {
+        id: 'opp-4',
+        category_type: 'Professional Job',
+        role_trade: 'Quantity Surveyor',
+        title: 'Project Quantity Surveyor — BOQ & Costing',
+        country_code: 'UG',
+        country_name: 'Uganda',
+        location_detail: 'Kampala Central',
+        description: 'Measure works, prepare Bills of Quantities, and track site valuations.',
+        contact_info: 'Apply via Planora Member Profile',
+        is_featured_ad: false
+      },
+      {
+        id: 'opp-5',
+        category_type: 'Professional Job',
+        role_trade: 'Lab Technician',
+        title: 'Materials Lab Technician — Soil & Concrete Testing',
+        country_code: 'KE',
+        country_name: 'Kenya',
+        location_detail: 'Eldoret / Western Corridor',
+        description: 'Conduct cube crushing, slump, CBR, and compaction tests for road & building works.',
+        contact_info: 'Apply via Planora Member Profile',
+        is_featured_ad: true
+      },
+      {
+        id: 'opp-6',
+        category_type: 'Casual Worker',
+        role_trade: 'Builder',
+        title: 'Masonry & Blockwork Builders Available',
+        country_code: 'KE',
+        country_name: 'Kenya',
+        location_detail: 'Matisi / Kitale Town',
+        description: 'Skilled masons available for walling, plastering, and daily/contract site work.',
+        contact_info: 'Connect through Planora Network',
+        is_featured_ad: false
+      },
+      {
+        id: 'opp-7',
+        category_type: 'Casual Worker',
+        role_trade: 'Plumber',
+        title: 'Licensed & Site Plumbers Available',
+        country_code: 'TZ',
+        country_name: 'Tanzania',
+        location_detail: 'Dar es Salaam',
+        description: 'Water supply piping, drainage installation, and sanitary fitting teams.',
+        contact_info: 'Connect through Planora Network',
+        is_featured_ad: false
+      },
+      {
+        id: 'opp-8',
+        category_type: 'Casual Worker',
+        role_trade: 'Casual Worker',
+        title: 'General Site Labourers & Excavation Crew',
+        country_code: 'KE',
+        country_name: 'Kenya',
+        location_detail: 'Nairobi / Kitale',
+        description: 'Daily casual workers ready for trenching, loading, site cleanup, and helper tasks.',
+        contact_info: 'Connect through Planora Network',
+        is_featured_ad: true
+      }
+    ];
+
     const DEFAULT_CATEGORIES = [
       { id: 'cat-1', name: 'Archicad Basics', description: 'Interface mastery, workspace setup, navigation, and BIM fundamentals.' },
       { id: 'cat-2', name: '2D Architectural Drawings', description: 'Drafting precision, line weights, fills, dimensions, and annotation standards.' },
       { id: 'cat-3', name: '3D Modelling', description: 'Walls, slabs, roofs, shells, morphs, and complex parametric building assemblies.' },
-      { id: 'cat-4', name: 'Floor Plans', description: 'Schematic to construction-grade floor plan layouts, zones, and schedules.' },
-      { id: 'cat-5', name: 'Sections and Elevations', description: 'Live model-derived sections, exterior elevations, and construction callouts.' },
-      { id: 'cat-6', name: 'Architectural Rendering', description: 'Cineware, Twinmotion live-sync, lighting setups, and material shaders.' },
-      { id: 'cat-7', name: 'Interior Design', description: 'Custom millwork, cabinetry, lighting schedules, and interior elevations.' },
-      { id: 'cat-8', name: 'Advanced Archicad Techniques', description: 'Teamwork, GDL basics, complex profiles, renovation filters, and IFC workflows.' }
+      { id: 'cat-4', name: 'Floor Plans', description: 'Schematic to construction-grade floor plan layouts, zones, and schedules.' }
     ];
 
     const SAMPLE_COURSES = [
       {
         id: 'sample-1',
         title: '[SAMPLE] Archicad 27 Essential Workspace & BIM Foundations',
-        short_description: 'Master the Archicad interface, story settings, navigator structure, and clean template setup from scratch.',
-        full_description: 'Designed for architects and students transitioning into Building Information Modeling. This sample course demonstrates Planora’s curriculum layout and automatically syncs with your Supabase database once connected.',
+        short_description: 'Master the Archicad interface, story settings, navigator structure, and clean template setup.',
+        full_description: 'Practical Archicad training for architects, engineers, builders, and students.',
         category_id: 'cat-1',
         category_name: 'Archicad Basics',
-        instructor_name: 'Daniel Kamau, MAAK',
-        instructor_bio: 'Principal Architect & BIM Standards Lead with 12 years of Archicad production experience.',
+        instructor_name: 'Planora Studio',
+        instructor_bio: 'Architectural & BIM Training Team',
         level: 'Beginner',
         thumbnail_url: 'https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1200&q=80',
         is_sample: true,
         is_free: true,
         base_price_usd: 0,
-        learning_objectives: [
-          'Configure architectural working units, story levels, and grid systems',
-          'Navigate View Map, Project Map, and Layout Book cleanly',
-          'Apply pen sets and layer combinations for crisp CAD/BIM output'
-        ],
+        learning_objectives: ['Configure story levels & units', 'Navigate Project & View Map', 'Clean layer & pen setup'],
         lessons: [
           {
             id: 'les-1',
             title: '01. Understanding the Archicad BIM Environment',
-            description: 'Overview of the Toolbox, Info Box, Navigator, and structural story hierarchy.',
+            description: 'Toolbox, Info Box, Navigator, and story hierarchy.',
             video_url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
             duration_seconds: 420,
-            position: 1
-          },
-          {
-            id: 'les-2',
-            title: '02. Setting Up Grids, Stories & Elevation Datum',
-            description: 'Establishing structural column grids and floor-to-floor heights accurately.',
-            video_url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4',
-            duration_seconds: 540,
-            position: 2
-          }
-        ]
-      },
-      {
-        id: 'sample-2',
-        title: '[SAMPLE] Construction-Ready Residential Floor Plans',
-        short_description: 'Draft accurate composite walls, parametric doors/windows, room zones, and automated schedules.',
-        full_description: 'Learn industry-standard floor plan documentation workflows in Archicad. Covers composite wall structures, window markers, dimensioning chains, and layout sheet publishing.',
-        category_id: 'cat-4',
-        category_name: 'Floor Plans',
-        instructor_name: 'Sarah Mensah, RIBA',
-        instructor_bio: 'Residential & Civic Architect specializing in BIM construction documentation.',
-        level: 'Intermediate',
-        thumbnail_url: 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1200&q=80',
-        is_sample: true,
-        is_free: true,
-        base_price_usd: 0,
-        learning_objectives: [
-          'Build multi-skin composite walls with accurate building material priorities',
-          'Configure Graphic Overrides for schematic vs. construction plans',
-          'Generate automated Door and Window Schedules'
-        ],
-        lessons: [
-          {
-            id: 'les-3',
-            title: '01. Composite Wall Structures & Building Materials',
-            description: 'Creating clean masonry, insulation, and plaster skins with automatic intersection cleanup.',
-            video_url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
-            duration_seconds: 610,
-            position: 1
-          }
-        ]
-      },
-      {
-        id: 'sample-3',
-        title: '[SAMPLE] Detailed Building Sections & Tectonic Elevations',
-        short_description: 'Transform raw 3D model cuts into legible, annotated architectural sections and exterior elevations.',
-        full_description: 'Stop redrafting 2D lines over broken 3D cuts. Master clean junction priorities, 2D detail overlays, shadow casting, and elevation depth cues.',
-        category_id: 'cat-5',
-        category_name: 'Sections and Elevations',
-        instructor_name: 'David Osei-Bonsu',
-        instructor_bio: 'Senior Technical Architect & Detailing Specialist.',
-        level: 'Advanced',
-        thumbnail_url: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80',
-        is_sample: true,
-        is_free: true,
-        base_price_usd: 0,
-        learning_objectives: [
-          'Resolve complex roof-to-wall intersections using Building Material priorities',
-          'Create hybrid 3D/2D construction details at 1:20 and 1:5 scales',
-          'Control sun angles and surface textures on exterior elevations'
-        ],
-        lessons: [
-          {
-            id: 'les-4',
-            title: '01. Section Marker Depth & Cut-Plane Control',
-            description: 'Setting horizontal and vertical section ranges for clean building cuts.',
-            video_url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4',
-            duration_seconds: 495,
             position: 1
           }
         ]
@@ -435,11 +469,11 @@
     ];
 
     // =========================================================================
-    // 4. APPLICATION STATE (DEFAULT TO REGISTRATION PAGE)
+    // 4. APPLICATION STATE
     // =========================================================================
     const state = {
       view: 'login',
-      authTab: 'signup',
+      authTab: 'signup',      // 'signup' | 'login' | 'forgot' | 'newpass'
       authBannerNotice: '',
       pendingConfirmEmail: '',
       selectedCourseId: null,
@@ -447,31 +481,40 @@
       user: null,
       region: DEFAULT_US_REGION,
       siteSettings: {
-        hero_headline: 'Master Architectural Design, One Lesson at a Time.',
-        hero_subheadline: 'Planora provides practical Archicad tutorials to help learners improve their architectural drawing and design skills.',
-        about_title: 'Precision Architectural Education',
-        about_content: 'Planora was founded by practicing architects and BIM managers to bridge the gap between academic theory and real-world studio execution in Archicad.',
+        hero_headline: 'Connecting Architects, Engineers, Builders & Casual Workers Worldwide.',
+        hero_subheadline: 'Find and post specialized construction jobs, connect casual workers by country and location, and master Archicad.',
+        about_title: 'Official Planora Network',
+        about_content: 'Planora brings together Architects, Structural Engineers, Civil Engineers, Builders, Plumbers, Quantity Surveyors, Lab Technicians, and Casual Workers across countries.',
         contact_email: 'admissions@planora.arch',
         contact_phone: '+254 700 000 000',
-        contact_address: 'Studio 4B, Design District, Nairobi / Global Online'
+        contact_address: 'Planora Global Network'
       },
       categories: [...DEFAULT_CATEGORIES],
       courses: [...SAMPLE_COURSES],
+      opportunities: JSON.parse(localStorage.getItem('planora_opportunities') || 'null') || [...SAMPLE_OPPORTUNITIES],
+      oppFilters: {
+        country: 'ALL',
+        role: 'ALL',
+        type: 'ALL',
+        location: ''
+      },
       filters: { search: '', category: 'ALL', level: 'ALL' },
       progressMap: JSON.parse(localStorage.getItem('planora_progress') || '{}'),
       enrollments: JSON.parse(localStorage.getItem('planora_enrollments') || '[]')
     };
 
     // =========================================================================
-    // 5. INITIALIZATION & EMAIL CONFIRMATION CALLBACK HANDLER
+    // 5. INITIALIZATION & AUTH CALLBACKS (SIGNUP CONFIRM + PASSWORD RECOVERY)
     // =========================================================================
     async function initApp() {
       populateRegionSelectors();
       await detectVisitorRegion();
-      await handleEmailConfirmationRedirect();
+      await handleAuthRedirects();
       await syncAuthAndData();
 
-      if (state.user) {
+      if (state.authTab === 'newpass' && state.user) {
+        state.view = 'login';
+      } else if (state.user) {
         if (state.view === 'login') state.view = 'home';
       } else {
         state.view = 'login';
@@ -480,10 +523,23 @@
       render();
     }
 
-    async function handleEmailConfirmationRedirect() {
+    async function handleAuthRedirects() {
       if (!sb) return;
       const hash = window.location.hash || '';
       const search = window.location.search || '';
+
+      if (hash.includes('type=recovery')) {
+        const { data: { session } } = await sb.auth.getSession();
+        if (session?.user) {
+          state.user = session.user;
+          state.authTab = 'newpass';
+          state.authBannerNotice = 'Recovery link verified. Enter your new password below.';
+          state.view = 'login';
+          window.history.replaceState({}, document.title, window.location.pathname);
+          return;
+        }
+      }
+
       if (hash.includes('access_token=') || hash.includes('type=signup') || search.includes('code=')) {
         const { data: { user } } = await sb.auth.getUser();
         if (user && user.email_confirmed_at) {
@@ -499,7 +555,7 @@
 
     function populateRegionSelectors() {
       const optionsHtml = ALL_COUNTRIES.map(
-        (r) => `<option value="${r.code}">${r.code} · ${r.currency}</option>`
+        (r) => `<option value="${r.code}">${r.code} · ${r.name}</option>`
       ).join('');
       document.getElementById('desktop-region-select').innerHTML = optionsHtml;
       document.getElementById('mobile-region-select').innerHTML = optionsHtml;
@@ -531,7 +587,7 @@
       document.getElementById('desktop-region-select').value = found.code;
       document.getElementById('mobile-region-select').value = found.code;
       document.getElementById('footer-region-badge').textContent =
-        `DETECTED REGION: ${found.name.toUpperCase()} (${found.currency}) · LAUNCH TRIAL FREE`;
+        `ACTIVE REGION: ${found.name.toUpperCase()} (${found.currency})`;
     }
 
     async function changeRegion(code) {
@@ -551,6 +607,11 @@
       const { data: authData } = await sb.auth.getUser();
       const currentUser = authData?.user || null;
 
+      if (state.authTab === 'newpass' && currentUser) {
+        state.user = currentUser;
+        return;
+      }
+
       if (currentUser && !currentUser.email_confirmed_at) {
         await sb.auth.signOut();
         state.user = null;
@@ -559,6 +620,17 @@
       }
 
       if (!state.user) return;
+
+      try {
+        const { data: dbOpps } = await sb
+          .from('opportunities')
+          .select('*')
+          .eq('is_approved', true)
+          .order('created_at', { ascending: false });
+        if (dbOpps && dbOpps.length > 0) {
+          state.opportunities = dbOpps;
+        }
+      } catch (e) {}
 
       const [{ data: settings }, { data: cats }, { data: dbCourses }] = await Promise.all([
         sb.from('site_settings').select('*').eq('id', 1).single(),
@@ -598,19 +670,9 @@
     // =========================================================================
     function formatDuration(sec) {
       if (!sec || sec <= 0) return '0m';
-      const h = Math.floor(sec / 3600);
-      const m = Math.floor((sec % 3600) / 60);
+      const m = Math.floor(sec / 60);
       const s = sec % 60;
-      if (h > 0) return `${h}h ${m}m`;
-      if (m > 0) return `${m}m ${s > 0 ? s + 's' : ''}`.trim();
-      return `${s}s`;
-    }
-
-    function getAccessDisplay(course) {
-      if (course.is_free !== false) {
-        return `FREE (${state.region.currency} 0)`;
-      }
-      return `${state.region.symbol}${course.base_price_usd}`;
+      return m > 0 ? `${m}m ${s > 0 ? s + 's' : ''}`.trim() : `${s}s`;
     }
 
     function toggleMobileMenu() {
@@ -619,6 +681,7 @@
 
     function openAuth(tab = 'signup') {
       state.authTab = tab;
+      state.authBannerNotice = '';
       state.view = 'login';
       window.scrollTo({ top: 0, behavior: 'smooth' });
       render();
@@ -631,34 +694,34 @@
         render();
         return;
       }
-
       state.view = view;
       if (opts.courseId) state.selectedCourseId = opts.courseId;
       if (typeof opts.lessonIndex === 'number') state.activeLessonIndex = opts.lessonIndex;
+      if (opts.oppType) state.oppFilters.type = opts.oppType;
       window.scrollTo({ top: 0, behavior: 'smooth' });
       render();
     }
 
     // =========================================================================
-    // 7. RENDER ENGINE (VIEWS)
+    // 7. RENDER ENGINE
     // =========================================================================
     function render() {
       renderAuthHeader();
       const root = document.getElementById('app-root');
 
-      if (!state.user) {
+      if (!state.user || state.authTab === 'newpass') {
         root.innerHTML = renderAuthView();
         return;
       }
 
       if (state.view === 'home') root.innerHTML = renderHomeView();
+      else if (state.view === 'network') root.innerHTML = renderNetworkView();
       else if (state.view === 'courses') root.innerHTML = renderCoursesView();
       else if (state.view === 'course-detail') root.innerHTML = renderCourseDetailView();
       else if (state.view === 'learn') {
         root.innerHTML = renderLearnView();
         attachVideoListeners();
       }
-      else if (state.view === 'dashboard') root.innerHTML = renderDashboardView();
       else if (state.view === 'about') root.innerHTML = renderAboutView();
       else if (state.view === 'contact') root.innerHTML = renderContactView();
       else root.innerHTML = renderHomeView();
@@ -670,19 +733,19 @@
       const desktopMainNav = document.getElementById('desktop-main-nav');
       const mobileMenuToggle = document.getElementById('mobile-menu-toggle');
 
-      if (state.user) {
+      if (state.user && state.authTab !== 'newpass') {
         desktopMainNav.classList.remove('hidden');
         desktopMainNav.classList.add('md:flex');
         mobileMenuToggle.classList.remove('hidden');
         mobileMenuToggle.classList.add('md:hidden');
 
+        const roleLabel = state.user?.user_metadata?.role_trade || 'Member';
         desktopEl.innerHTML = `
-          <button onclick="navigate('dashboard')" class="border border-border px-3 py-1.5 text-xs font-medium text-ink hover:bg-canvas">My Learning</button>
-          <button onclick="handleLogout()" class="text-xs font-medium text-muted hover:text-ink">Log Out</button>
+          <span class="hidden lg:inline border border-border bg-canvas px-2.5 py-1 font-mono text-[11px] text-accent">${roleLabel}</span>
+          <button onclick="handleLogout()" class="border border-border px-3 py-1.5 text-xs font-medium text-ink hover:bg-canvas">Log Out</button>
         `;
         mobileEl.innerHTML = `
-          <button onclick="navigate('dashboard'); toggleMobileMenu()" class="w-full border border-ink py-2 text-xs font-medium text-ink">My Learning Dashboard</button>
-          <button onclick="handleLogout()" class="w-full py-2 text-xs text-muted">Log Out</button>
+          <button onclick="handleLogout()" class="w-full border border-ink py-2 text-xs font-medium text-ink">Log Out (${roleLabel})</button>
         `;
       } else {
         desktopMainNav.classList.add('hidden');
@@ -698,466 +761,335 @@
       }
     }
 
-    function renderCourseCard(course) {
-      const lessons = course.lessons || [];
-      const totalSec = lessons.reduce((acc, l) => acc + (l.duration_seconds || 0), 0);
-      return `
-        <div onclick="navigate('course-detail', { courseId: '${course.id}' })"
-             class="cursor-pointer group flex flex-col border border-border bg-surface transition-colors hover:border-ink">
-          <div class="relative aspect-video w-full overflow-hidden bg-zinc-100 border-b border-border">
-            <img src="${course.thumbnail_url || 'https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1000&q=80'}"
-                 alt="${course.title}" class="h-full w-full object-cover" />
-            <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
-              <span class="bg-ink px-2 py-0.5 font-mono text-[11px] font-medium text-white">${getAccessDisplay(course)}</span>
-              ${course.is_sample ? `<span class="bg-amber-100 border border-amber-300 px-2 py-0.5 font-mono text-[10px] text-amber-900">SAMPLE</span>` : ''}
-            </div>
-          </div>
-          <div class="flex flex-1 flex-col p-5">
-            <div class="mb-2 flex items-center justify-between text-xs">
-              <span class="font-medium text-accent">${course.category_name || 'Archicad'}</span>
-              <span class="border border-border px-2 py-0.5 text-[11px] text-ink">${course.level}</span>
-            </div>
-            <h3 class="mb-2 text-base font-semibold leading-snug text-ink group-hover:text-accent">${course.title}</h3>
-            <p class="mb-4 line-clamp-2 text-sm text-muted">${course.short_description}</p>
-            <div class="mt-auto pt-4 border-t border-border flex items-center justify-between text-xs text-muted">
-              <span>${course.instructor_name}</span>
-              <span class="font-mono">${lessons.length} lessons · ${formatDuration(totalSec)}</span>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
     function renderHomeView() {
-      const featured = state.courses.slice(0, 6);
+      const featuredAds = state.opportunities.filter((o) => o.is_featured_ad).slice(0, 3);
       return `
-        <!-- HERO -->
         <section class="border-b border-border bg-surface">
-          <div class="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:py-20 lg:px-8">
-            <div class="lg:col-span-7 space-y-6">
-              <div class="inline-block border border-border bg-canvas px-3 py-1 font-mono text-xs text-accent">
-                ARCHICAD BIM & ARCHITECTURAL DRAFTING ACADEMY
-              </div>
-              <h1 class="text-3xl font-semibold tracking-tight text-ink sm:text-5xl lg:leading-[1.12]">
-                ${state.siteSettings.hero_headline}
-              </h1>
-              <p class="max-w-2xl text-base leading-relaxed text-muted sm:text-lg">
-                ${state.siteSettings.hero_subheadline}
-              </p>
-              <div class="flex flex-wrap items-center gap-4 pt-2">
-                <button onclick="navigate('courses')" class="bg-ink px-6 py-3.5 text-sm font-medium text-white hover:bg-accent">
-                  Explore Tutorials &rarr;
-                </button>
-                <button onclick="navigate('dashboard')" class="border border-border bg-surface px-6 py-3.5 text-sm font-medium text-ink hover:border-ink">
-                  My Learning Dashboard
-                </button>
-              </div>
-              <div class="pt-4 flex flex-wrap gap-6 text-xs text-muted border-t border-border font-mono">
-                <span>FREE TRIAL LAUNCH ACCESS</span>
-                <span>•</span>
-                <span>LOCAL CURRENCY: ${state.region.name.toUpperCase()} (${state.region.currency})</span>
-              </div>
+          <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 space-y-6">
+            <div class="inline-block border border-border bg-canvas px-3 py-1 font-mono text-xs text-accent">
+              OFFICIAL CONSTRUCTION, ENGINEERING & CASUAL WORK NETWORK
             </div>
-
-            <div class="lg:col-span-5">
-              <div class="border border-border bg-canvas p-2">
-                <div class="aspect-[4/3] overflow-hidden bg-zinc-200">
-                  <img src="https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1400&q=85"
-                       alt="Architectural drafting workspace" class="h-full w-full object-cover" />
-                </div>
-                <div class="flex justify-between pt-2 px-1 font-mono text-[11px] text-muted">
-                  <span>FIG 01. ARCHICAD BIM WORKFLOW</span>
-                  <span>SCALE 1:50</span>
-                </div>
-              </div>
+            <h1 class="max-w-4xl text-3xl font-semibold tracking-tight text-ink sm:text-5xl">
+              ${state.siteSettings.hero_headline}
+            </h1>
+            <p class="max-w-2xl text-base text-muted">
+              ${state.siteSettings.hero_subheadline}
+            </p>
+            <div class="flex flex-wrap gap-3 pt-2">
+              <button onclick="navigate('network', { oppType: 'Professional Job' })" class="bg-ink px-5 py-3 text-xs sm:text-sm font-medium text-white hover:bg-accent">
+                Browse Specialist Jobs &rarr;
+              </button>
+              <button onclick="navigate('network', { oppType: 'Casual Worker' })" class="border border-ink bg-surface px-5 py-3 text-xs sm:text-sm font-medium text-ink hover:bg-canvas">
+                Casual Workers Hub
+              </button>
+              <button onclick="navigate('courses')" class="border border-border bg-canvas px-5 py-3 text-xs sm:text-sm font-medium text-ink hover:border-ink">
+                Archicad Courses
+              </button>
             </div>
           </div>
         </section>
 
-        <!-- CATEGORIES -->
-        <section class="border-b border-border py-14">
-          <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div class="mb-8 flex items-end justify-between">
-              <div>
-                <p class="font-mono text-xs uppercase text-accent">Curriculum Architecture</p>
-                <h2 class="mt-1 text-2xl font-semibold text-ink">Archicad Categories</h2>
-              </div>
-              <button onclick="navigate('courses')" class="text-sm font-medium text-accent hover:underline">All courses &rarr;</button>
+        <!-- SPECIALIST ROLES -->
+        <section class="border-b border-border py-12">
+          <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6">
+            <div>
+              <p class="font-mono text-xs uppercase text-accent">Connected Roles & Trades</p>
+              <h2 class="mt-1 text-2xl font-semibold text-ink">Click Any Role to Filter Listings</h2>
             </div>
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              ${state.categories.map((cat) => `
-                <div onclick="state.filters.category='${cat.id}'; navigate('courses')"
-                     class="cursor-pointer border border-border bg-surface p-5 hover:border-ink transition-colors">
-                  <h3 class="text-sm font-semibold text-ink">${cat.name}</h3>
-                  <p class="mt-1.5 text-xs leading-relaxed text-muted">${cat.description || ''}</p>
-                </div>
+            <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              ${SPECIALIST_ROLES.map((role) => `
+                <button onclick="state.oppFilters.role='${role}'; navigate('network')"
+                        class="border border-border bg-surface p-4 text-left hover:border-ink transition-colors">
+                  <p class="text-sm font-semibold text-ink">${role}</p>
+                  <p class="mt-1 font-mono text-[11px] text-accent">VIEW OPPORTUNITIES &rarr;</p>
+                </button>
               `).join('')}
             </div>
           </div>
         </section>
 
-        <!-- FEATURED COURSES -->
-        <section class="py-14">
-          <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div class="mb-8 flex items-end justify-between">
+        <!-- FEATURED / ADVERTISED OPPORTUNITIES -->
+        <section class="py-12">
+          <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6">
+            <div class="flex items-end justify-between">
               <div>
-                <p class="font-mono text-xs uppercase text-accent">Course Library</p>
-                <h2 class="mt-1 text-2xl font-semibold text-ink">Published Archicad Tutorials</h2>
+                <p class="font-mono text-xs uppercase text-accent">Admin Featured / Advertised</p>
+                <h2 class="mt-1 text-2xl font-semibold text-ink">Featured Jobs & Casual Listings</h2>
               </div>
-              <button onclick="navigate('courses')" class="text-sm font-medium text-accent hover:underline">Browse catalog &rarr;</button>
+              <button onclick="navigate('network')" class="text-sm font-medium text-accent hover:underline">See all &rarr;</button>
             </div>
-            <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              ${featured.map(renderCourseCard).join('')}
+            <div class="grid grid-cols-1 gap-5 md:grid-cols-3">
+              ${featuredAds.map(renderOpportunityCard).join('')}
             </div>
           </div>
         </section>
       `;
     }
 
-    function renderCoursesView() {
-      const filtered = state.courses.filter((c) => {
-        const q = state.filters.search.toLowerCase();
-        const matchText = c.title.toLowerCase().includes(q) || c.short_description.toLowerCase().includes(q);
-        const matchCat = state.filters.category === 'ALL' || c.category_id === state.filters.category;
-        const matchLvl = state.filters.level === 'ALL' || c.level === state.filters.level;
-        return matchText && matchCat && matchLvl;
-      });
-
+    function renderOpportunityCard(opp) {
       return `
-        <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 space-y-8">
-          <div class="border-b border-border pb-6">
-            <p class="font-mono text-xs uppercase text-accent">Archicad Tutorial Index</p>
-            <h1 class="mt-1 text-3xl font-semibold text-ink">Explore Courses</h1>
-            <p class="mt-2 text-sm text-muted">All courses include full free access during our initial rollout. Region detected: <strong>${state.region.name} (${state.region.currency})</strong>.</p>
+        <div class="flex flex-col border border-border bg-surface p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="bg-ink px-2.5 py-0.5 font-mono text-white">${opp.role_trade}</span>
+            <span class="border border-border bg-canvas px-2 py-0.5 font-mono text-ink">${opp.country_name}</span>
           </div>
-
-          <!-- Search & Filter Bar -->
-          <div class="grid grid-cols-1 gap-4 border border-border bg-surface p-4 md:grid-cols-12">
-            <div class="md:col-span-6">
-              <input type="text" placeholder="Search Archicad tutorials..." value="${state.filters.search}"
-                     oninput="state.filters.search=this.value; render()"
-                     class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none" />
-            </div>
-            <div class="md:col-span-4">
-              <select onchange="state.filters.category=this.value; render()" class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink">
-                <option value="ALL">All Categories</option>
-                ${state.categories.map((cat) => `<option value="${cat.id}" ${state.filters.category === cat.id ? 'selected' : ''}>${cat.name}</option>`).join('')}
-              </select>
-            </div>
-            <div class="md:col-span-2">
-              <select onchange="state.filters.level=this.value; render()" class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink">
-                <option value="ALL">All Levels</option>
-                <option value="Beginner" ${state.filters.level === 'Beginner' ? 'selected' : ''}>Beginner</option>
-                <option value="Intermediate" ${state.filters.level === 'Intermediate' ? 'selected' : ''}>Intermediate</option>
-                <option value="Advanced" ${state.filters.level === 'Advanced' ? 'selected' : ''}>Advanced</option>
-              </select>
-            </div>
-          </div>
-
-          <!-- Category Pills -->
-          <div class="flex flex-wrap gap-2">
-            <button onclick="state.filters.category='ALL'; render()" class="border px-3 py-1.5 text-xs font-medium ${state.filters.category === 'ALL' ? 'border-ink bg-ink text-white' : 'border-border bg-surface text-muted'}">All Disciplines</button>
-            ${state.categories.map((cat) => `
-              <button onclick="state.filters.category='${cat.id}'; render()" class="border px-3 py-1.5 text-xs font-medium ${state.filters.category === cat.id ? 'border-ink bg-ink text-white' : 'border-border bg-surface text-muted'}">${cat.name}</button>
-            `).join('')}
-          </div>
-
-          ${filtered.length === 0
-            ? `<div class="border border-border bg-surface p-12 text-center text-sm text-muted">No matching Archicad courses found.</div>`
-            : `<div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">${filtered.map(renderCourseCard).join('')}</div>`
+          ${opp.is_featured_ad
+            ? `<div class="inline-block w-fit border border-amber-300 bg-amber-50 px-2 py-0.5 font-mono text-[10px] text-amber-900">FEATURED / ADVERTISED</div>`
+            : `<div class="inline-block w-fit border border-border bg-canvas px-2 py-0.5 font-mono text-[10px] text-muted">${opp.category_type.toUpperCase()}</div>`
           }
+          <h3 class="text-base font-semibold text-ink">${opp.title}</h3>
+          <p class="font-mono text-xs text-accent">Location: ${opp.location_detail}</p>
+          <p class="text-sm text-muted">${opp.description}</p>
+          <div class="mt-auto pt-3 border-t border-border flex items-center justify-between gap-2 text-xs">
+            <span class="font-mono text-muted">${opp.contact_info}</span>
+            <button onclick="toggleFeatureAd('${opp.id}')" class="border border-border px-2.5 py-1 font-mono text-[11px] text-ink hover:bg-canvas">
+              ${opp.is_featured_ad ? 'Unfeature' : 'Advertise / Feature'}
+            </button>
+          </div>
         </div>
       `;
     }
 
-    function renderCourseDetailView() {
-      const course = state.courses.find((c) => c.id === state.selectedCourseId) || state.courses[0];
-      const lessons = course.lessons || [];
-      const totalSec = lessons.reduce((acc, l) => acc + (l.duration_seconds || 0), 0);
-
-      return `
-        <div class="border-b border-border bg-surface">
-          <div class="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:px-8">
-            <div class="lg:col-span-7 space-y-5">
-              <button onclick="navigate('courses')" class="text-xs font-mono text-muted hover:text-ink">&larr; BACK TO COURSES</button>
-              <div class="flex flex-wrap items-center gap-2 text-xs">
-                <span class="bg-ink px-2.5 py-0.5 font-mono text-white">${getAccessDisplay(course)}</span>
-                <span class="border border-border px-2.5 py-0.5 text-muted">${course.category_name}</span>
-                <span class="border border-border px-2.5 py-0.5 text-ink">${course.level}</span>
-              </div>
-              <h1 class="text-2xl font-semibold text-ink sm:text-4xl">${course.title}</h1>
-              <p class="text-base text-muted">${course.short_description}</p>
-              <div class="flex flex-wrap gap-6 text-xs text-muted font-mono">
-                <span>INSTRUCTOR: ${course.instructor_name}</span>
-                <span>${lessons.length} LESSONS</span>
-                <span>${formatDuration(totalSec)} TOTAL</span>
-              </div>
-              <div class="pt-3">
-                <button onclick="startCourse('${course.id}', 0)" class="bg-ink px-7 py-3.5 text-sm font-medium text-white hover:bg-accent">
-                  Start Learning &rarr;
-                </button>
-              </div>
-            </div>
-            <div class="lg:col-span-5">
-              <div class="aspect-video overflow-hidden border border-border bg-zinc-100">
-                <img src="${course.thumbnail_url}" alt="${course.title}" class="h-full w-full object-cover" />
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="mx-auto mt-10 grid max-w-7xl grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
-          <div class="lg:col-span-8 space-y-8">
-            <div class="border border-border bg-surface p-6">
-              <h2 class="mb-4 text-lg font-semibold text-ink">What You Will Learn</h2>
-              <ul class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 text-sm text-muted">
-                ${(course.learning_objectives || []).map((o) => `<li>• ${o}</li>`).join('')}
-              </ul>
-            </div>
-
-            <div class="space-y-3">
-              <h2 class="text-lg font-semibold text-ink">Course Overview</h2>
-              <p class="text-sm leading-relaxed text-muted">${course.full_description}</p>
-            </div>
-
-            <div class="space-y-3">
-              <h2 class="text-lg font-semibold text-ink">Course Curriculum</h2>
-              <div class="divide-y divide-border border border-border bg-surface">
-                ${lessons.map((l, idx) => `
-                  <div onclick="startCourse('${course.id}', ${idx})" class="cursor-pointer flex items-center justify-between p-4 hover:bg-canvas">
-                    <div>
-                      <p class="text-sm font-medium text-ink">${idx + 1}. ${l.title}</p>
-                      <p class="text-xs text-muted mt-0.5">${l.description || ''}</p>
-                    </div>
-                    <span class="font-mono text-xs text-muted ml-4">${formatDuration(l.duration_seconds)}</span>
-                  </div>
-                `).join('')}
-              </div>
-            </div>
-          </div>
-
-          <aside class="lg:col-span-4">
-            <div class="border border-border bg-surface p-6 space-y-2">
-              <p class="font-mono text-xs uppercase text-muted">Instructor</p>
-              <h3 class="text-base font-semibold text-ink">${course.instructor_name}</h3>
-              <p class="text-xs leading-relaxed text-muted">${course.instructor_bio || 'Senior Archicad Architect'}</p>
-            </div>
-          </aside>
-        </div>
-      `;
-    }
-
-    async function startCourse(courseId, lessonIndex) {
-      if (!state.user) {
-        openAuth('signup');
-        return;
-      }
-      if (!state.enrollments.includes(courseId)) {
-        state.enrollments.push(courseId);
-        localStorage.setItem('planora_enrollments', JSON.stringify(state.enrollments));
-      }
+    async function toggleFeatureAd(oppId) {
+      const target = state.opportunities.find((o) => o.id === oppId);
+      if (!target) return;
+      target.is_featured_ad = !target.is_featured_ad;
+      localStorage.setItem('planora_opportunities', JSON.stringify(state.opportunities));
       if (sb && state.user) {
-        await sb.from('enrollments').upsert({
-          user_id: state.user.id,
-          course_id: courseId,
-          last_accessed_at: new Date().toISOString()
-        }, { onConflict: 'user_id,course_id' });
-      }
-      navigate('learn', { courseId, lessonIndex });
-    }
-
-    function renderLearnView() {
-      const course = state.courses.find((c) => c.id === state.selectedCourseId) || state.courses[0];
-      const lessons = course.lessons || [];
-      const current = lessons[state.activeLessonIndex] || lessons[0];
-      const isDone = current && state.progressMap[current.id]?.is_completed;
-
-      return `
-        <div class="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-4 py-6 sm:px-6 lg:grid-cols-12 lg:px-8">
-          <div class="lg:col-span-8 space-y-4">
-            <button onclick="navigate('course-detail', { courseId: '${course.id}' })" class="font-mono text-xs text-muted hover:text-ink">&larr; COURSE OVERVIEW</button>
-
-            <div class="aspect-video w-full overflow-hidden border border-border bg-black">
-              ${current?.video_url
-                ? `<video id="lesson-video-player" src="${current.video_url}" controls playsinline class="h-full w-full"></video>`
-                : `<div class="flex h-full items-center justify-center text-xs text-zinc-400">No video uploaded for this lesson yet.</div>`
-              }
-            </div>
-
-            <div class="flex flex-wrap items-center justify-between gap-3 border border-border bg-surface p-4">
-              <div class="flex gap-2">
-                <button ${state.activeLessonIndex === 0 ? 'disabled' : ''} onclick="navigate('learn', { courseId: '${course.id}', lessonIndex: ${state.activeLessonIndex - 1} })"
-                        class="border border-border px-3 py-1.5 text-xs font-medium disabled:opacity-40">&larr; Previous</button>
-                <button ${state.activeLessonIndex >= lessons.length - 1 ? 'disabled' : ''} onclick="navigate('learn', { courseId: '${course.id}', lessonIndex: ${state.activeLessonIndex + 1} })"
-                        class="border border-border px-3 py-1.5 text-xs font-medium disabled:opacity-40">Next &rarr;</button>
-              </div>
-              <button onclick="toggleLessonDone('${course.id}', '${current.id}')"
-                      class="border px-3.5 py-1.5 text-xs font-medium ${isDone ? 'border-emerald-700 bg-emerald-50 text-emerald-900' : 'border-ink bg-ink text-white'}">
-                ${isDone ? '✓ Completed' : 'Mark Lesson Complete'}
-              </button>
-            </div>
-
-            <div class="border border-border bg-surface p-6 space-y-2">
-              <p class="font-mono text-xs text-accent">LESSON ${state.activeLessonIndex + 1} OF ${lessons.length}</p>
-              <h1 class="text-xl font-semibold text-ink">${current?.title || ''}</h1>
-              <p class="text-sm text-muted">${current?.description || ''}</p>
-            </div>
-          </div>
-
-          <aside class="lg:col-span-4">
-            <div class="border border-border bg-surface">
-              <div class="border-b border-border p-4">
-                <h2 class="text-sm font-semibold text-ink">${course.title}</h2>
-                <p class="text-xs text-muted mt-0.5">${lessons.length} Lessons</p>
-              </div>
-              <div class="divide-y divide-border">
-                ${lessons.map((l, idx) => {
-                  const active = idx === state.activeLessonIndex;
-                  const done = state.progressMap[l.id]?.is_completed;
-                  return `
-                    <button onclick="navigate('learn', { courseId: '${course.id}', lessonIndex: ${idx} })"
-                            class="flex w-full items-start justify-between p-3.5 text-left ${active ? 'bg-canvas border-l-2 border-l-ink' : 'hover:bg-canvas'}">
-                      <span class="text-xs ${active ? 'font-semibold text-ink' : 'text-ink'}">${done ? '✓ ' : ''}${idx + 1}. ${l.title}</span>
-                      <span class="font-mono text-[11px] text-muted ml-2">${formatDuration(l.duration_seconds)}</span>
-                    </button>
-                  `;
-                }).join('')}
-              </div>
-            </div>
-          </aside>
-        </div>
-      `;
-    }
-
-    function attachVideoListeners() {
-      const video = document.getElementById('lesson-video-player');
-      const course = state.courses.find((c) => c.id === state.selectedCourseId);
-      const lesson = course?.lessons?.[state.activeLessonIndex];
-      if (!video || !lesson) return;
-
-      video.onloadedmetadata = () => {
-        const saved = state.progressMap[lesson.id]?.watched_seconds || 0;
-        if (saved > 3 && saved < video.duration - 5) video.currentTime = saved;
-      };
-
-      let lastSaved = 0;
-      video.ontimeupdate = async () => {
-        const sec = Math.floor(video.currentTime);
-        if (Math.abs(sec - lastSaved) >= 8) {
-          lastSaved = sec;
-          state.progressMap[lesson.id] = {
-            watched_seconds: sec,
-            is_completed: state.progressMap[lesson.id]?.is_completed || false
-          };
-          localStorage.setItem('planora_progress', JSON.stringify(state.progressMap));
-
-          if (sb && state.user) {
-            await sb.from('lesson_progress').upsert({
-              user_id: state.user.id,
-              lesson_id: lesson.id,
-              course_id: course.id,
-              watched_seconds: sec,
-              is_completed: state.progressMap[lesson.id].is_completed
-            }, { onConflict: 'user_id,lesson_id' });
-          }
-        }
-      };
-    }
-
-    async function toggleLessonDone(courseId, lessonId) {
-      const next = !state.progressMap[lessonId]?.is_completed;
-      state.progressMap[lessonId] = {
-        watched_seconds: state.progressMap[lessonId]?.watched_seconds || 0,
-        is_completed: next
-      };
-      localStorage.setItem('planora_progress', JSON.stringify(state.progressMap));
-
-      if (sb && state.user) {
-        await sb.from('lesson_progress').upsert({
-          user_id: state.user.id,
-          lesson_id: lessonId,
-          course_id: courseId,
-          watched_seconds: state.progressMap[lessonId].watched_seconds,
-          is_completed: next
-        }, { onConflict: 'user_id,lesson_id' });
+        try {
+          await sb.from('opportunities').update({ is_featured_ad: target.is_featured_ad }).eq('id', oppId);
+        } catch (e) {}
       }
       render();
     }
 
-    function renderDashboardView() {
-      const enrolledCourses = state.courses.filter((c) => state.enrollments.includes(c.id));
-      const displayName = state.user?.user_metadata?.full_name || state.user?.email || 'Student';
-      const usernameTag = state.user?.user_metadata?.username ? `@${state.user.user_metadata.username} · ` : '';
+    function renderNetworkView() {
+      const f = state.oppFilters;
+      const filtered = state.opportunities.filter((o) => {
+        const matchCountry = f.country === 'ALL' || o.country_code === f.country;
+        const matchRole = f.role === 'ALL' || o.role_trade === f.role;
+        const matchType = f.type === 'ALL' || o.category_type === f.type;
+        const locQuery = (f.location || '').trim().toLowerCase();
+        const matchLoc = !locQuery || (o.location_detail || '').toLowerCase().includes(locQuery) || (o.title || '').toLowerCase().includes(locQuery);
+        return matchCountry && matchRole && matchType && matchLoc;
+      });
+
+      const countrySelectOpts = ALL_COUNTRIES.map(
+        (c) => `<option value="${c.code}" ${f.country === c.code ? 'selected' : ''}>${c.name} (${c.code})</option>`
+      ).join('');
+
+      const postCountryOpts = ALL_COUNTRIES.map(
+        (c) => `<option value="${c.code}" ${state.region.code === c.code ? 'selected' : ''}>${c.name}</option>`
+      ).join('');
 
       return `
         <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 space-y-8">
           <div class="border-b border-border pb-6">
-            <p class="font-mono text-xs uppercase text-accent">Student Workspace</p>
-            <h1 class="mt-1 text-2xl font-semibold text-ink">My Learning Dashboard</h1>
-            <p class="text-sm text-muted mt-1">${usernameTag}${displayName}</p>
+            <p class="font-mono text-xs uppercase text-accent">Country, Role & Location Directory</p>
+            <h1 class="mt-1 text-3xl font-semibold text-ink">Jobs & Casual Workers Network</h1>
+            <p class="mt-2 text-sm text-muted">Filter by country, specialist role (Architect, Structural Engineer, Civil Engineer, Builder, Plumber, Quantity Surveyor, Lab Technician) or Casual Worker, and location.</p>
           </div>
 
-          ${enrolledCourses.length === 0
-            ? `<div class="border border-border bg-surface p-12 text-center space-y-4">
-                 <p class="text-sm text-muted">You have not started any courses yet.</p>
-                 <button onclick="navigate('courses')" class="bg-ink px-5 py-2.5 text-xs font-medium text-white">Explore Archicad Courses</button>
-               </div>`
-            : `<div class="grid grid-cols-1 gap-6 md:grid-cols-2">
-                ${enrolledCourses.map((c) => {
-                  const lessons = c.lessons || [];
-                  const doneCount = lessons.filter((l) => state.progressMap[l.id]?.is_completed).length;
-                  const pct = lessons.length ? Math.round((doneCount / lessons.length) * 100) : 0;
-                  return `
-                    <div class="border border-border bg-surface p-6 space-y-4">
-                      <div class="flex justify-between text-xs text-muted font-mono">
-                        <span>${c.level}</span>
-                        <span>${doneCount}/${lessons.length} COMPLETED (${pct}%)</span>
-                      </div>
-                      <h2 class="text-base font-semibold text-ink">${c.title}</h2>
-                      <div class="h-1.5 w-full bg-zinc-200"><div class="h-full bg-accent" style="width:${pct}%"></div></div>
-                      <button onclick="navigate('learn', { courseId: '${c.id}', lessonIndex: 0 })" class="bg-ink px-4 py-2 text-xs font-medium text-white">Continue Watching &rarr;</button>
-                    </div>
-                  `;
-                }).join('')}
-               </div>`
+          <!-- FILTERS -->
+          <div class="grid grid-cols-1 gap-3 border border-border bg-surface p-4 sm:grid-cols-2 lg:grid-cols-5">
+            <div>
+              <label class="block font-mono text-[11px] text-muted mb-1">COUNTRY</label>
+              <select onchange="state.oppFilters.country=this.value; render()" class="w-full border border-border bg-canvas px-2.5 py-2 text-xs text-ink">
+                <option value="ALL">All Countries</option>
+                ${countrySelectOpts}
+              </select>
+            </div>
+            <div>
+              <label class="block font-mono text-[11px] text-muted mb-1">ROLE / TRADE</label>
+              <select onchange="state.oppFilters.role=this.value; render()" class="w-full border border-border bg-canvas px-2.5 py-2 text-xs text-ink">
+                <option value="ALL">All Roles & Trades</option>
+                ${SPECIALIST_ROLES.map((r) => `<option value="${r}" ${f.role === r ? 'selected' : ''}>${r}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block font-mono text-[11px] text-muted mb-1">CATEGORY</label>
+              <select onchange="state.oppFilters.type=this.value; render()" class="w-full border border-border bg-canvas px-2.5 py-2 text-xs text-ink">
+                <option value="ALL">Jobs & Casuals</option>
+                <option value="Professional Job" ${f.type === 'Professional Job' ? 'selected' : ''}>Professional Job</option>
+                <option value="Casual Worker" ${f.type === 'Casual Worker' ? 'selected' : ''}>Casual Worker</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-mono text-[11px] text-muted mb-1">LOCATION / KEYWORD</label>
+              <input type="text" value="${f.location}" placeholder="e.g. Kitale, Douala, Lagos"
+                     oninput="state.oppFilters.location=this.value; render()"
+                     class="w-full border border-border bg-canvas px-2.5 py-2 text-xs text-ink" />
+            </div>
+            <div class="flex items-end">
+              <button onclick="state.oppFilters={ country:'ALL', role:'ALL', type:'ALL', location:'' }; render()"
+                      class="w-full border border-border bg-canvas py-2 text-xs font-medium text-ink hover:border-ink">
+                Reset Filters
+              </button>
+            </div>
+          </div>
+
+          <!-- LISTINGS -->
+          ${filtered.length === 0
+            ? `<div class="border border-border bg-surface p-10 text-center text-sm text-muted">No matching jobs or casual workers found for this country/location filter.</div>`
+            : `<div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">${filtered.map(renderOpportunityCard).join('')}</div>`
           }
+
+          <!-- POST JOB OR CASUAL LISTING FORM -->
+          <div class="border border-border bg-surface p-6 space-y-4">
+            <div>
+              <p class="font-mono text-xs uppercase text-accent">Publish to Network</p>
+              <h2 class="text-lg font-semibold text-ink">Post a Job Opportunity or Casual Worker Listing</h2>
+            </div>
+            <form onsubmit="handleAddOpportunity(event)" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div>
+                <label class="block text-xs font-medium text-ink mb-1">Listing Type *</label>
+                <select id="opp-type" required class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink">
+                  <option value="Professional Job">Professional Job</option>
+                  <option value="Casual Worker">Casual Worker</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-ink mb-1">Role / Trade *</label>
+                <select id="opp-role" required class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink">
+                  ${SPECIALIST_ROLES.map((r) => `<option value="${r}">${r}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-ink mb-1">Country *</label>
+                <select id="opp-country" required class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink">
+                  ${postCountryOpts}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-ink mb-1">Title *</label>
+                <input id="opp-title" type="text" required placeholder="e.g. Site Architect or Mason Available"
+                       class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-ink mb-1">Exact Location / Town *</label>
+                <input id="opp-location" type="text" required placeholder="e.g. Kitale, Nairobi, Douala"
+                       class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-ink mb-1">Contact / How to Connect *</label>
+                <input id="opp-contact" type="text" required placeholder="Phone, WhatsApp or Email"
+                       class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink" />
+              </div>
+              <div class="sm:col-span-2 lg:col-span-3">
+                <label class="block text-xs font-medium text-ink mb-1">Details *</label>
+                <textarea id="opp-desc" rows="2" required placeholder="Describe job requirements, availability, or skills..."
+                          class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink"></textarea>
+              </div>
+              <div class="sm:col-span-2 lg:col-span-3 flex items-center justify-between gap-4">
+                <label class="flex items-center gap-2 text-xs text-ink">
+                  <input id="opp-featured" type="checkbox" class="border-border" />
+                  <span>Mark as Featured / Advertised listing</span>
+                </label>
+                <button type="submit" class="bg-ink px-6 py-2.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-accent">
+                  Publish Listing
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       `;
     }
 
+    async function handleAddOpportunity(e) {
+      e.preventDefault();
+      const cCode = document.getElementById('opp-country').value;
+      const countryObj = ALL_COUNTRIES.find((c) => c.code === cCode) || state.region;
+      const newOpp = {
+        id: 'opp-' + Date.now(),
+        poster_name: state.user?.user_metadata?.full_name || state.user?.email || 'Member',
+        category_type: document.getElementById('opp-type').value,
+        role_trade: document.getElementById('opp-role').value,
+        title: document.getElementById('opp-title').value.trim(),
+        country_code: countryObj.code,
+        country_name: countryObj.name,
+        location_detail: document.getElementById('opp-location').value.trim(),
+        contact_info: document.getElementById('opp-contact').value.trim(),
+        description: document.getElementById('opp-desc').value.trim(),
+        is_featured_ad: document.getElementById('opp-featured').checked,
+        is_approved: true
+      };
+
+      state.opportunities.unshift(newOpp);
+      localStorage.setItem('planora_opportunities', JSON.stringify(state.opportunities));
+
+      if (sb && state.user) {
+        try {
+          await sb.from('opportunities').insert([{
+            posted_by: state.user.id,
+            poster_name: newOpp.poster_name,
+            category_type: newOpp.category_type,
+            role_trade: newOpp.role_trade,
+            title: newOpp.title,
+            country_code: newOpp.country_code,
+            country_name: newOpp.country_name,
+            location_detail: newOpp.location_detail,
+            contact_info: newOpp.contact_info,
+            description: newOpp.description,
+            is_featured_ad: newOpp.is_featured_ad,
+            is_approved: true
+          }]);
+        } catch (err) {}
+      }
+
+      e.target.reset();
+      render();
+    }
+
     // =========================================================================
-    // 8. DIRECT REGISTRATION & LOGIN GATE VIEW
+    // 8. AUTHENTICATION, SIGN UP PER ACCOUNT & PASSWORD RESET
     // =========================================================================
     function renderAuthView() {
-      const isSignup = state.authTab === 'signup';
+      const tab = state.authTab;
       const countryOptions = ALL_COUNTRIES.map(
         (c) => `<option value="${c.code}" ${state.region.code === c.code ? 'selected' : ''}>${c.name}</option>`
       ).join('');
+      const roleOptions = SPECIALIST_ROLES.map(
+        (r) => `<option value="${r}">${r}</option>`
+      ).join('');
+
+      let heading = 'Create Free Account';
+      let subtitle = 'Register your account by role and country. Already registered? Switch to Log In.';
+      if (tab === 'login') {
+        heading = 'Log In to Planora';
+        subtitle = 'Sign in with your verified email and password.';
+      } else if (tab === 'forgot') {
+        heading = 'Reset Password';
+        subtitle = 'Enter your registered email to receive a password reset link.';
+      } else if (tab === 'newpass') {
+        heading = 'Set New Password';
+        subtitle = 'Choose a new password for your account.';
+      }
 
       return `
         <div class="mx-auto flex min-h-[78vh] max-w-md flex-col justify-center px-4 py-10">
           <div class="border border-border bg-surface p-8 space-y-6">
             <div class="flex flex-col items-center text-center">
               <img src="logo.jpg" alt="Planora — Design, Learn, Build, Grow" class="h-24 w-auto object-contain mix-blend-multiply mb-3" />
-              <h1 class="text-xl font-semibold text-ink">${isSignup ? 'Create Free Account' : 'Log In to Planora'}</h1>
-              <p class="mt-1 text-xs text-muted">
-                ${isSignup
-                  ? 'Register to access Archicad video tutorials and lessons. Already registered? Switch to Log In below.'
-                  : 'Sign in with your verified email and password to access courses and lessons.'}
-              </p>
+              <h1 class="text-xl font-semibold text-ink">${heading}</h1>
+              <p class="mt-1 text-xs text-muted">${subtitle}</p>
             </div>
 
-            <!-- Mode Switch Tabs -->
-            <div class="grid grid-cols-2 border border-border bg-canvas p-1 text-xs font-medium">
-              <button type="button" onclick="state.authTab='signup'; state.authBannerNotice=''; render()"
-                      class="py-2 transition-colors ${isSignup ? 'bg-ink text-white font-semibold' : 'text-muted hover:text-ink'}">
-                Sign Up
-              </button>
-              <button type="button" onclick="state.authTab='login'; render()"
-                      class="py-2 transition-colors ${!isSignup ? 'bg-ink text-white font-semibold' : 'text-muted hover:text-ink'}">
-                Log In
-              </button>
-            </div>
+            ${tab !== 'newpass' ? `
+              <div class="grid grid-cols-3 border border-border bg-canvas p-1 text-xs font-medium">
+                <button type="button" onclick="openAuth('signup')"
+                        class="py-2 ${tab === 'signup' ? 'bg-ink text-white font-semibold' : 'text-muted hover:text-ink'}">
+                  Sign Up
+                </button>
+                <button type="button" onclick="openAuth('login')"
+                        class="py-2 ${tab === 'login' ? 'bg-ink text-white font-semibold' : 'text-muted hover:text-ink'}">
+                  Log In
+                </button>
+                <button type="button" onclick="openAuth('forgot')"
+                        class="py-2 ${tab === 'forgot' ? 'bg-ink text-white font-semibold' : 'text-muted hover:text-ink'}">
+                  Reset Pass
+                </button>
+              </div>
+            ` : ''}
 
             ${state.authBannerNotice ? `
               <div class="border border-emerald-300 bg-emerald-50 p-3.5 text-xs leading-relaxed text-emerald-900">
@@ -1167,82 +1099,101 @@
 
             <div id="auth-feedback" class="hidden border p-3.5 text-xs leading-relaxed"></div>
 
-            ${isSignup ? `
+            ${tab === 'signup' ? `
               <form onsubmit="handleSignupSubmit(event)" class="space-y-3.5">
                 <div>
                   <label class="block text-xs font-medium text-ink mb-1">Full Name *</label>
-                  <input id="reg-fullname" type="text" required placeholder="e.g. Amos Mosera Ongeta"
+                  <input id="reg-fullname" type="text" required placeholder="Your full name"
                          class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none" />
                 </div>
-
                 <div>
                   <label class="block text-xs font-medium text-ink mb-1">Username *</label>
-                  <input id="reg-username" type="text" required minlength="3" maxlength="30"
-                         placeholder="e.g. amos_arch"
+                  <input id="reg-username" type="text" required minlength="3" maxlength="30" placeholder="e.g. planora_pro"
                          class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none" />
                 </div>
-
+                <div>
+                  <label class="block text-xs font-medium text-ink mb-1">Role / Trade *</label>
+                  <select id="reg-role" required class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none">
+                    <option value="">-- Select Your Role --</option>
+                    ${roleOptions}
+                  </select>
+                </div>
                 <div>
                   <label class="block text-xs font-medium text-ink mb-1">Email Address *</label>
                   <input id="reg-email" type="email" required placeholder="you@example.com"
                          class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none" />
                 </div>
-
                 <div>
                   <label class="block text-xs font-medium text-ink mb-1">Select Country *</label>
-                  <select id="reg-country" required
-                          class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none">
+                  <select id="reg-country" required class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none">
                     <option value="">-- Select Your Country --</option>
                     ${countryOptions}
                   </select>
                 </div>
-
                 <div>
                   <label class="block text-xs font-medium text-ink mb-1">Password *</label>
                   <input id="reg-pass" type="password" required minlength="6" placeholder="Minimum 6 characters"
                          class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none" />
                 </div>
-
                 <div>
                   <label class="block text-xs font-medium text-ink mb-1">Confirm Password *</label>
                   <input id="reg-confirm-pass" type="password" required minlength="6" placeholder="Re-enter your password"
                          class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none" />
                 </div>
-
                 <button id="signup-submit-btn" type="submit"
                         class="w-full bg-ink py-2.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-accent">
                   Sign Up & Send Confirmation Link
                 </button>
               </form>
-
-              <p class="text-center text-xs text-muted pt-1">
-                Already have an account?
-                <button type="button" onclick="state.authTab='login'; render()" class="font-semibold text-ink underline">Log In here</button>
-              </p>
-            ` : `
+            ` : tab === 'login' ? `
               <form onsubmit="handleLoginSubmit(event)" class="space-y-4">
                 <div>
                   <label class="block text-xs font-medium text-ink mb-1">Email Address</label>
                   <input id="login-email" type="email" required value="${state.pendingConfirmEmail}" placeholder="you@example.com"
                          class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none" />
                 </div>
-
                 <div>
                   <label class="block text-xs font-medium text-ink mb-1">Password</label>
                   <input id="login-pass" type="password" required placeholder="Enter your password"
                          class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none" />
                 </div>
-
+                <div class="text-right">
+                  <button type="button" onclick="openAuth('forgot')" class="text-xs font-medium text-accent underline">Forgot password?</button>
+                </div>
                 <button id="login-submit-btn" type="submit"
                         class="w-full bg-ink py-2.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-accent">
                   Log In to Planora
                 </button>
               </form>
-
-              <p class="text-center text-xs text-muted pt-1">
-                Don't have an account yet?
-                <button type="button" onclick="state.authTab='signup'; render()" class="font-semibold text-ink underline">Sign Up Free</button>
-              </p>
+            ` : tab === 'forgot' ? `
+              <form onsubmit="handleForgotPasswordSubmit(event)" class="space-y-4">
+                <div>
+                  <label class="block text-xs font-medium text-ink mb-1">Account Email Address</label>
+                  <input id="forgot-email" type="email" required value="${state.pendingConfirmEmail}" placeholder="you@example.com"
+                         class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none" />
+                </div>
+                <button id="forgot-submit-btn" type="submit"
+                        class="w-full bg-ink py-2.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-accent">
+                  Send Password Reset Email
+                </button>
+              </form>
+            ` : `
+              <form onsubmit="handleSetNewPasswordSubmit(event)" class="space-y-4">
+                <div>
+                  <label class="block text-xs font-medium text-ink mb-1">New Password *</label>
+                  <input id="new-pass" type="password" required minlength="6" placeholder="Minimum 6 characters"
+                         class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-ink mb-1">Confirm New Password *</label>
+                  <input id="confirm-new-pass" type="password" required minlength="6" placeholder="Re-enter new password"
+                         class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none" />
+                </div>
+                <button id="newpass-submit-btn" type="submit"
+                        class="w-full bg-ink py-2.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-accent">
+                  Save New Password
+                </button>
+              </form>
             `}
           </div>
         </div>
@@ -1253,11 +1204,9 @@
       const fb = document.getElementById('auth-feedback');
       if (!fb) return;
       fb.classList.remove('hidden');
-      if (type === 'success') {
-        fb.className = 'border border-emerald-300 bg-emerald-50 p-3.5 text-xs leading-relaxed text-emerald-900';
-      } else {
-        fb.className = 'border border-red-300 bg-red-50 p-3.5 text-xs leading-relaxed text-red-800';
-      }
+      fb.className = type === 'success'
+        ? 'border border-emerald-300 bg-emerald-50 p-3.5 text-xs leading-relaxed text-emerald-900'
+        : 'border border-red-300 bg-red-50 p-3.5 text-xs leading-relaxed text-red-800';
       fb.innerHTML = htmlMessage;
     }
 
@@ -1267,30 +1216,33 @@
 
       const full_name = document.getElementById('reg-fullname').value.trim();
       const username = document.getElementById('reg-username').value.trim().toLowerCase();
+      const role_trade = document.getElementById('reg-role').value;
       const email = document.getElementById('reg-email').value.trim();
       const countryCode = document.getElementById('reg-country').value;
       const password = document.getElementById('reg-pass').value;
       const confirmPassword = document.getElementById('reg-confirm-pass').value;
 
       if (!/^[a-z0-9_]{3,30}$/.test(username)) {
-        showAuthFeedback('error', 'Username must be 3–30 characters using only lowercase letters, numbers, or underscores.');
+        showAuthFeedback('error', 'Username must be 3–30 characters using lowercase letters, numbers, or underscores.');
         return;
       }
-
+      if (!role_trade) {
+        showAuthFeedback('error', 'Please select your role or trade.');
+        return;
+      }
       if (!countryCode) {
-        showAuthFeedback('error', 'Please select your country from the list.');
+        showAuthFeedback('error', 'Please select your country.');
         return;
       }
-
       if (password !== confirmPassword) {
-        showAuthFeedback('error', 'Passwords do not match. Please re-enter and confirm your password.');
+        showAuthFeedback('error', 'Passwords do not match.');
         return;
       }
 
       const selectedCountry = ALL_COUNTRIES.find((c) => c.code === countryCode) || DEFAULT_US_REGION;
       const btn = document.getElementById('signup-submit-btn');
       btn.disabled = true;
-      btn.textContent = 'Sending Confirmation Email...';
+      btn.textContent = 'Sending Confirmation Link...';
 
       const { data, error } = await sb.auth.signUp({
         email,
@@ -1300,6 +1252,7 @@
           data: {
             full_name,
             username,
+            role_trade,
             country_code: selectedCountry.code,
             country_name: selectedCountry.name,
             preferred_country: selectedCountry.code,
@@ -1315,33 +1268,65 @@
         showAuthFeedback('error', error.message);
         return;
       }
-
-      if (data?.session) {
-        await sb.auth.signOut();
-      }
+      if (data?.session) await sb.auth.signOut();
 
       applyRegion(selectedCountry.code);
       state.pendingConfirmEmail = email;
       e.target.reset();
-
-      showAuthFeedback(
-        'success',
-        `<strong>Confirmation link sent to ${email}!</strong><br/>Please open your email inbox (and spam folder) and click the confirmation link before logging in.`
-      );
+      showAuthFeedback('success', `<strong>Confirmation link sent to ${email}!</strong> Open your inbox (or spam) and click the link before logging in.`);
     }
 
-    async function resendVerificationEmail(email) {
-      if (!sb || !email) return;
-      const { error } = await sb.auth.resend({
-        type: 'signup',
-        email,
-        options: { emailRedirectTo: SITE_REDIRECT_URL }
+    async function handleForgotPasswordSubmit(e) {
+      e.preventDefault();
+      if (!sb) return;
+      const email = document.getElementById('forgot-email').value.trim();
+      const btn = document.getElementById('forgot-submit-btn');
+      btn.disabled = true;
+      btn.textContent = 'Sending Reset Email...';
+
+      const { error } = await sb.auth.resetPasswordForEmail(email, {
+        redirectTo: SITE_REDIRECT_URL
       });
+
+      btn.disabled = false;
+      btn.textContent = 'Send Password Reset Email';
+
       if (error) {
         showAuthFeedback('error', error.message);
-      } else {
-        showAuthFeedback('success', `A fresh confirmation link has been sent to <strong>${email}</strong>. Please verify your email before logging in.`);
+        return;
       }
+      state.pendingConfirmEmail = email;
+      showAuthFeedback('success', `<strong>Password reset link sent to ${email}!</strong> Check your inbox (and spam folder) and click the link to set a new password.`);
+    }
+
+    async function handleSetNewPasswordSubmit(e) {
+      e.preventDefault();
+      if (!sb) return;
+      const password = document.getElementById('new-pass').value;
+      const confirmPass = document.getElementById('confirm-new-pass').value;
+
+      if (password !== confirmPass) {
+        showAuthFeedback('error', 'New passwords do not match.');
+        return;
+      }
+
+      const btn = document.getElementById('newpass-submit-btn');
+      btn.disabled = true;
+      btn.textContent = 'Updating Password...';
+
+      const { error } = await sb.auth.updateUser({ password });
+
+      btn.disabled = false;
+      btn.textContent = 'Save New Password';
+
+      if (error) {
+        showAuthFeedback('error', error.message);
+        return;
+      }
+
+      state.authTab = 'login';
+      state.authBannerNotice = 'Password updated! Log in with your new password.';
+      render();
     }
 
     async function handleLoginSubmit(e) {
@@ -1351,7 +1336,6 @@
       const email = document.getElementById('login-email').value.trim();
       const password = document.getElementById('login-pass').value;
       const btn = document.getElementById('login-submit-btn');
-
       btn.disabled = true;
       btn.textContent = 'Signing In...';
 
@@ -1361,33 +1345,13 @@
       btn.textContent = 'Log In to Planora';
 
       if (error) {
-        if (error.message.toLowerCase().includes('confirm')) {
-          showAuthFeedback(
-            'error',
-            `Email not confirmed yet. Please click the confirmation link sent to <strong>${email}</strong> before logging in.<br/><button type="button" onclick="resendVerificationEmail('${email.replace(/'/g, "\\'")}')" class="mt-2 underline font-semibold">Resend confirmation email</button>`
-          );
-        } else {
-          showAuthFeedback('error', error.message);
-        }
+        showAuthFeedback('error', error.message);
         return;
       }
-
       if (data?.user && !data.user.email_confirmed_at) {
         await sb.auth.signOut();
-        showAuthFeedback(
-          'error',
-          `Your email address (<strong>${email}</strong>) is not verified yet. Please click the confirmation link in your email before logging in.<br/><button type="button" onclick="resendVerificationEmail('${email.replace(/'/g, "\\'")}')" class="mt-2 underline font-semibold">Resend confirmation email</button>`
-        );
+        showAuthFeedback('error', `Please verify <strong>${email}</strong> using the confirmation link in your email before logging in.`);
         return;
-      }
-
-      if (data?.user) {
-        const meta = data.user.user_metadata || {};
-        await sb.from('profiles').update({
-          full_name: meta.full_name || undefined,
-          preferred_country: meta.preferred_country || state.region.code,
-          preferred_currency: meta.preferred_currency || state.region.currency
-        }).eq('id', data.user.id);
       }
 
       await syncAuthAndData();
@@ -1402,33 +1366,99 @@
       render();
     }
 
+    // =========================================================================
+    // 9. ARCHICAD COURSES, LESSON PLAYER, ABOUT & CONTACT
+    // =========================================================================
+    function renderCoursesView() {
+      const filtered = state.courses.filter((c) => {
+        const q = state.filters.search.toLowerCase();
+        const matchText = c.title.toLowerCase().includes(q) || c.short_description.toLowerCase().includes(q);
+        const matchCat = state.filters.category === 'ALL' || c.category_id === state.filters.category;
+        const matchLvl = state.filters.level === 'ALL' || c.level === state.filters.level;
+        return matchText && matchCat && matchLvl;
+      });
+
+      return `
+        <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 space-y-6">
+          <h1 class="text-3xl font-semibold text-ink">Archicad Courses</h1>
+          <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            ${filtered.map((c) => `
+              <div onclick="navigate('course-detail', { courseId: '${c.id}' })" class="cursor-pointer border border-border bg-surface p-5 hover:border-ink space-y-3">
+                <img src="${c.thumbnail_url}" alt="${c.title}" class="aspect-video w-full object-cover border border-border" />
+                <p class="font-mono text-xs text-accent">${c.category_name} · ${c.level}</p>
+                <h3 class="text-base font-semibold text-ink">${c.title}</h3>
+                <p class="text-sm text-muted">${c.short_description}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCourseDetailView() {
+      const course = state.courses.find((c) => c.id === state.selectedCourseId) || state.courses[0];
+      const lessons = course.lessons || [];
+      return `
+        <div class="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8 space-y-6">
+          <button onclick="navigate('courses')" class="font-mono text-xs text-muted hover:text-ink">&larr; BACK TO COURSES</button>
+          <h1 class="text-3xl font-semibold text-ink">${course.title}</h1>
+          <p class="text-sm text-muted">${course.full_description}</p>
+          <button onclick="navigate('learn', { courseId: '${course.id}', lessonIndex: 0 })" class="bg-ink px-6 py-3 text-sm font-medium text-white">Start Lesson &rarr;</button>
+          <div class="divide-y divide-border border border-border bg-surface">
+            ${lessons.map((l, i) => `
+              <div onclick="navigate('learn', { courseId: '${course.id}', lessonIndex: ${i} })" class="cursor-pointer flex justify-between p-4 hover:bg-canvas">
+                <span class="text-sm font-medium text-ink">${l.title}</span>
+                <span class="font-mono text-xs text-muted">${formatDuration(l.duration_seconds)}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderLearnView() {
+      const course = state.courses.find((c) => c.id === state.selectedCourseId) || state.courses[0];
+      const lessons = course.lessons || [];
+      const current = lessons[state.activeLessonIndex] || lessons[0];
+      return `
+        <div class="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8 space-y-4">
+          <button onclick="navigate('course-detail', { courseId: '${course.id}' })" class="font-mono text-xs text-muted hover:text-ink">&larr; COURSE OVERVIEW</button>
+          <div class="aspect-video w-full border border-border bg-black">
+            <video id="lesson-video-player" src="${current?.video_url || ''}" controls playsinline class="h-full w-full"></video>
+          </div>
+          <div class="border border-border bg-surface p-5 space-y-1">
+            <h1 class="text-xl font-semibold text-ink">${current?.title || ''}</h1>
+            <p class="text-sm text-muted">${current?.description || ''}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function attachVideoListeners() {}
+
     function renderAboutView() {
       return `
-        <div class="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8 space-y-6">
-          <p class="font-mono text-xs uppercase text-accent">About Planora</p>
+        <div class="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8 space-y-4">
+          <p class="font-mono text-xs uppercase text-accent">About</p>
           <h1 class="text-3xl font-semibold text-ink">${state.siteSettings.about_title}</h1>
-          <p class="text-base leading-relaxed text-muted">${state.siteSettings.about_content}</p>
+          <p class="text-base text-muted">${state.siteSettings.about_content}</p>
         </div>
       `;
     }
 
     function renderContactView() {
       return `
-        <div class="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8 space-y-8">
-          <div>
-            <p class="font-mono text-xs uppercase text-accent">Contact</p>
-            <h1 class="mt-1 text-3xl font-semibold text-ink">Get in Touch with Planora</h1>
-          </div>
+        <div class="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8 space-y-6">
+          <h1 class="text-3xl font-semibold text-ink">Contact Planora</h1>
           <div class="grid grid-cols-1 gap-6 border border-border bg-surface p-8 sm:grid-cols-3">
             <div><p class="font-mono text-xs text-muted">EMAIL</p><p class="mt-1 text-sm font-medium">${state.siteSettings.contact_email}</p></div>
             <div><p class="font-mono text-xs text-muted">PHONE</p><p class="mt-1 text-sm font-medium">${state.siteSettings.contact_phone}</p></div>
-            <div><p class="font-mono text-xs text-muted">STUDIO</p><p class="mt-1 text-sm font-medium">${state.siteSettings.contact_address}</p></div>
+            <div><p class="font-mono text-xs text-muted">NETWORK</p><p class="mt-1 text-sm font-medium">${state.siteSettings.contact_address}</p></div>
           </div>
         </div>
       `;
     }
 
-    // Start application
     initApp();
   </script>
 </body>
