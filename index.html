@@ -8,7 +8,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
       theme: {
@@ -23,6 +23,7 @@
           },
           fontFamily: {
             sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Space Grotesk', 'system-ui', 'sans-serif'],
             mono: ['JetBrains Mono', 'monospace']
           }
         }
@@ -33,13 +34,20 @@
     body { background-color: #FAFAFA; color: #18181B; font-family: 'Inter', sans-serif; }
     .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
-    /* Grey, blurred background banner on top public dashboard */
+    /* Clear, full-color background banner on home dashboard after login */
     .hero-banner-bg {
       background-image: url('1000502779.png');
       background-size: cover;
-      background-position: center;
-      filter: grayscale(100%) blur(6px) brightness(0.88);
-      transform: scale(1.06);
+      background-position: center top;
+    }
+
+    /* Bold eye-catching teal headline style (no red or black) */
+    .hero-headline-teal {
+      color: #0F5C6E;
+      text-shadow:
+        0 2px 0 rgba(255, 255, 255, 0.96),
+        0 4px 14px rgba(255, 255, 255, 0.85),
+        0 2px 4px rgba(15, 92, 110, 0.25);
     }
 
     /* Relief / raised embossed writing effect */
@@ -47,15 +55,15 @@
       text-shadow:
         0 1px 0 rgba(255, 255, 255, 0.95),
         0 -1px 0 rgba(24, 24, 27, 0.25),
-        0 2px 4px rgba(24, 24, 27, 0.16);
+        0 2px 5px rgba(24, 24, 27, 0.2);
     }
 
     .relief-pill {
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.9),
-        0 2px 4px rgba(24, 24, 27, 0.12),
-        0 1px 1px rgba(24, 24, 27, 0.18);
-      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        0 2px 5px rgba(24, 24, 27, 0.16),
+        0 1px 2px rgba(24, 24, 27, 0.2);
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
     }
   </style>
 </head>
@@ -524,7 +532,7 @@
       user: null,
       region: DEFAULT_US_REGION,
       siteSettings: {
-        hero_headline: 'Planora — Connecting Professionals, Casual Workers & Archicad Learners.',
+        hero_headline: 'Planora — Master Architectural Design, One Lesson at a Time.',
         hero_subheadline: 'Architectural and civil engineering structures — explore classes and tutorials, browse jobs and casual work by location, and apply directly.',
         about_title: 'Official Planora Network',
         about_content: 'Planora connects Architects, Structural Engineers, Civil Engineers, Builders, Plumbers, Quantity Surveyors, Lab Technicians, and Casual Workers across countries with structured tutorials and admin-managed opportunities.',
@@ -899,7 +907,7 @@
     }
 
     // =========================================================================
-    // 8. PUBLIC / MEMBER HOME (GREY BLURRED BANNER + RELIEF WRITING)
+    // 8. PUBLIC / MEMBER HOME (CLEAR BACKGROUND BANNER + RELIEF WRITING)
     // =========================================================================
     function renderHomeView() {
       const featuredAds = state.opportunities.filter((o) => o.is_featured_ad).slice(0, 3);
@@ -912,34 +920,34 @@
       ];
 
       return `
-        <section class="relative overflow-hidden border-b border-border bg-zinc-200">
-          <!-- Grey, blurred far background image -->
+        <section class="relative overflow-hidden border-b border-border bg-canvas">
+          <!-- Clear, full-color background image -->
           <div class="hero-banner-bg absolute inset-0 pointer-events-none" aria-hidden="true"></div>
-          <!-- Soft grey wash so text stays crisp & readable -->
-          <div class="absolute inset-0 bg-zinc-200/75 pointer-events-none" aria-hidden="true"></div>
+          <!-- Light translucent veil so text remains legible while keeping the photo clear -->
+          <div class="absolute inset-0 bg-white/40 pointer-events-none" aria-hidden="true"></div>
 
           <div class="relative z-10 mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 space-y-6">
-            <div class="inline-block border border-zinc-400/70 bg-white/80 px-3 py-1 font-mono text-xs text-accent relief-pill">
+            <div class="inline-block border border-teal-700/40 bg-white/90 px-3 py-1 font-mono text-xs font-semibold text-teal-900 relief-pill">
               PLANORA · OFFICIAL PUBLIC PORTAL
             </div>
 
-            <h1 class="max-w-4xl text-3xl font-semibold tracking-tight text-ink sm:text-5xl relief-text">
-              Planora — ${state.siteSettings.hero_headline.replace(/^Planora\s*[—-]\s*/i, '')}
+            <h1 class="max-w-5xl font-display text-4xl font-bold tracking-tight leading-[1.08] sm:text-6xl lg:text-7xl hero-headline-teal">
+              Planora — Master Architectural Design, One Lesson at a Time.
             </h1>
 
-            <p class="max-w-3xl text-base font-medium text-zinc-800 relief-text">
+            <p class="max-w-3xl text-base font-semibold text-teal-950 relief-text">
               Architectural and civil engineering structures — ${state.siteSettings.hero_subheadline}
             </p>
 
             <!-- Below banner info: Relief-fonted writings for connection, job connections, vacancies, plumbing & all available professionals -->
-            <div class="border border-zinc-400/70 bg-white/80 p-5 space-y-3 backdrop-blur-[2px]">
-              <p class="font-mono text-xs uppercase tracking-wider text-accent relief-text">
+            <div class="border border-zinc-400 bg-white/85 p-5 space-y-3">
+              <p class="font-mono text-xs uppercase tracking-wider text-teal-900 font-semibold relief-text">
                 Connections, Vacancies & Available Professionals
               </p>
               <div class="flex flex-wrap gap-2.5">
                 ${reliefHighlights.map((label) => `
                   <button onclick="state.oppFilters.role='${SPECIALIST_ROLES.includes(label) ? label : 'ALL'}'; navigate('network')"
-                          class="relief-pill border border-zinc-400/80 bg-zinc-100/95 px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-ink hover:bg-white transition-colors">
+                          class="relief-pill border border-zinc-400 bg-white/95 px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-ink hover:bg-white transition-colors">
                     ${label}
                   </button>
                 `).join('')}
@@ -947,13 +955,13 @@
             </div>
 
             <div class="flex flex-wrap gap-3 pt-2">
-              <button onclick="navigate('courses')" class="bg-ink px-5 py-3 text-xs sm:text-sm font-medium text-white hover:bg-accent">
+              <button onclick="navigate('courses')" class="bg-teal-800 px-5 py-3 text-xs sm:text-sm font-semibold text-white hover:bg-teal-900">
                 Take Courses & Lessons &rarr;
               </button>
-              <button onclick="navigate('network', { oppType: 'Professional Job' })" class="border border-ink bg-white/90 px-5 py-3 text-xs sm:text-sm font-medium text-ink hover:bg-white">
+              <button onclick="navigate('network', { oppType: 'Professional Job' })" class="border border-teal-900 bg-white/95 px-5 py-3 text-xs sm:text-sm font-semibold text-teal-950 hover:bg-white">
                 Browse & Apply for Jobs
               </button>
-              <button onclick="navigate('network', { oppType: 'Casual Worker' })" class="border border-zinc-500 bg-white/80 px-5 py-3 text-xs sm:text-sm font-medium text-ink hover:bg-white">
+              <button onclick="navigate('network', { oppType: 'Casual Worker' })" class="border border-teal-700 bg-white/90 px-5 py-3 text-xs sm:text-sm font-semibold text-teal-900 hover:bg-white">
                 Casual Work Listings
               </button>
             </div>
@@ -964,15 +972,15 @@
         <section class="border-b border-border py-12">
           <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6">
             <div>
-              <p class="font-mono text-xs uppercase text-accent">Available Professionals & Trades</p>
-              <h2 class="mt-1 text-2xl font-semibold text-ink">Select a Profession or Casual Role</h2>
+              <p class="font-mono text-xs uppercase text-teal-800 font-semibold">Available Professionals & Trades</p>
+              <h2 class="mt-1 font-display text-2xl font-bold text-ink">Select a Profession or Casual Role</h2>
             </div>
             <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
               ${SPECIALIST_ROLES.map((role) => `
                 <button onclick="state.oppFilters.role='${role}'; navigate('network')"
-                        class="border border-border bg-surface p-4 text-left hover:border-ink transition-colors">
+                        class="border border-border bg-surface p-4 text-left hover:border-teal-800 transition-colors">
                   <p class="text-sm font-semibold text-ink relief-text">${role}</p>
-                  <p class="mt-1 font-mono text-[11px] text-accent">VIEW OPENINGS &rarr;</p>
+                  <p class="mt-1 font-mono text-[11px] text-teal-800 font-semibold">VIEW OPENINGS &rarr;</p>
                 </button>
               `).join('')}
             </div>
@@ -984,10 +992,10 @@
           <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6">
             <div class="flex items-end justify-between">
               <div>
-                <p class="font-mono text-xs uppercase text-accent">Admin Advertised Opportunities</p>
-                <h2 class="mt-1 text-2xl font-semibold text-ink">Featured Jobs & Casual Listings</h2>
+                <p class="font-mono text-xs uppercase text-teal-800 font-semibold">Admin Advertised Opportunities</p>
+                <h2 class="mt-1 font-display text-2xl font-bold text-ink">Featured Jobs & Casual Listings</h2>
               </div>
-              <button onclick="navigate('network')" class="text-sm font-medium text-accent hover:underline">See all &rarr;</button>
+              <button onclick="navigate('network')" class="text-sm font-semibold text-teal-800 hover:underline">See all &rarr;</button>
             </div>
             <div class="grid grid-cols-1 gap-5 md:grid-cols-3">
               ${featuredAds.map((o) => renderOpportunityCard(o, false)).join('')}
@@ -1007,7 +1015,7 @@
       return `
         <div class="flex flex-col border border-border bg-surface p-5 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span class="bg-ink px-2.5 py-0.5 font-mono text-white">${opp.role_trade}</span>
+            <span class="bg-teal-800 px-2.5 py-0.5 font-mono text-white">${opp.role_trade}</span>
             <span class="border border-border bg-canvas px-2 py-0.5 font-mono text-ink">${opp.country_name}</span>
           </div>
           ${opp.is_featured_ad
@@ -1015,18 +1023,18 @@
             : `<div class="inline-block w-fit border border-border bg-canvas px-2 py-0.5 font-mono text-[10px] text-muted">${opp.category_type.toUpperCase()}</div>`
           }
           <h3 class="text-base font-semibold text-ink">${opp.title}</h3>
-          <p class="font-mono text-xs text-accent">Location: ${opp.location_detail}</p>
+          <p class="font-mono text-xs text-teal-800">Location: ${opp.location_detail}</p>
           <p class="text-sm text-muted">${opp.description}</p>
 
           ${!showAdminActions ? `
             <div class="pt-2">
-              <button onclick="toggleApplyForm('${opp.id}')" class="w-full bg-ink py-2 text-xs font-semibold uppercase tracking-wider text-white hover:bg-accent">
+              <button onclick="toggleApplyForm('${opp.id}')" class="w-full bg-teal-800 py-2 text-xs font-semibold uppercase tracking-wider text-white hover:bg-teal-900">
                 ${isApplyingThis ? 'Close Application Form' : 'Apply for This Opportunity'}
               </button>
             </div>
             ${isApplyingThis ? `
               <form onsubmit="submitJobApplication(event, '${opp.id}')" class="mt-2 border-t border-border pt-3 space-y-2.5 text-xs">
-                <p class="font-mono text-[11px] text-accent">SUBMIT DETAILS FOR ADMIN LINKING</p>
+                <p class="font-mono text-[11px] text-teal-800">SUBMIT DETAILS FOR ADMIN LINKING</p>
                 <input name="applicant_name" type="text" required value="${defaultName}" placeholder="Full Name *"
                        class="w-full border border-border bg-canvas px-2.5 py-1.5 text-ink" />
                 <select name="applicant_profession" required class="w-full border border-border bg-canvas px-2.5 py-1.5 text-ink">
@@ -1052,7 +1060,7 @@
                 <button onclick="toggleFeatureAd('${opp.id}')" class="border border-border px-2.5 py-1 font-mono text-[11px] text-ink hover:bg-canvas">
                   ${opp.is_featured_ad ? 'Unadvertise' : 'Advertise'}
                 </button>
-                <button onclick="deleteOpportunity('${opp.id}')" class="border border-red-300 bg-red-50 px-2.5 py-1 font-mono text-[11px] text-red-800">
+                <button onclick="deleteOpportunity('${opp.id}')" class="border border-amber-300 bg-amber-50 px-2.5 py-1 font-mono text-[11px] text-amber-900">
                   Delete
                 </button>
               </div>
@@ -1148,8 +1156,8 @@
       return `
         <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 space-y-8">
           <div class="border-b border-border pb-6">
-            <p class="font-mono text-xs uppercase text-accent">Country, Profession & Location Directory</p>
-            <h1 class="mt-1 text-3xl font-semibold text-ink">Jobs & Casual Workers Network</h1>
+            <p class="font-mono text-xs uppercase text-teal-800 font-semibold">Country, Profession & Location Directory</p>
+            <h1 class="mt-1 font-display text-3xl font-bold text-ink">Jobs & Casual Workers Network</h1>
             <p class="mt-2 text-sm text-muted">Browse listings by country, profession, or location and submit your application. Only the Admin posts or advertises listings—if you have an opportunity to share, please contact the Admin.</p>
           </div>
 
@@ -1230,8 +1238,8 @@
         <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 space-y-10">
           <div class="border-b border-border pb-6 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p class="font-mono text-xs uppercase text-accent">Admin Control Panel · ${state.user.email}</p>
-              <h1 class="mt-1 text-3xl font-semibold text-ink">Admin Dashboard</h1>
+              <p class="font-mono text-xs uppercase text-teal-800 font-semibold">Admin Control Panel · ${state.user.email}</p>
+              <h1 class="mt-1 font-display text-3xl font-bold text-ink">Admin Dashboard</h1>
               <p class="mt-1 text-sm text-muted">Role 1: Classes, Tutorials, Videos & Plans · Role 2: Post & Advertise Jobs/Casuals · Role 3: Link Applicants.</p>
             </div>
             <button onclick="recordCurrentMemberActivity().then(() => render())" class="border border-border bg-surface px-4 py-2 font-mono text-xs text-ink hover:border-ink">
@@ -1247,7 +1255,7 @@
               <p class="mt-1 text-xs text-muted">Registered member accounts</p>
             </div>
             <div class="border border-border bg-surface p-6">
-              <p class="font-mono text-xs uppercase text-accent">Active on Website</p>
+              <p class="font-mono text-xs uppercase text-teal-800">Active on Website</p>
               <p class="mt-2 text-3xl font-semibold text-ink">${activeCount}</p>
               <p class="mt-1 text-xs text-muted">Active in the last 5 minutes</p>
             </div>
@@ -1266,7 +1274,7 @@
           <!-- ROLE 3: APPLICANT LINKING & CONTACT DETAILS -->
           <div class="border border-border bg-surface p-6 space-y-4">
             <div>
-              <p class="font-mono text-xs uppercase text-accent">Admin Role 3 · Applicant Linking</p>
+              <p class="font-mono text-xs uppercase text-teal-800 font-semibold">Admin Role 3 · Applicant Linking</p>
               <h2 class="text-xl font-semibold text-ink">Applicants & Contact Details (WhatsApp + Email)</h2>
               <p class="text-xs text-muted mt-1">Review candidates who clicked a job or casual listing and mark qualified applicants as Linked / Shortlisted.</p>
             </div>
@@ -1289,12 +1297,12 @@
                     : state.applications.map((a) => `
                         <tr>
                           <td class="py-3 pr-4 font-medium text-ink">${a.applicant_name}<br/><span class="text-muted">${a.notes || ''}</span></td>
-                          <td class="py-3 pr-4 text-ink">${a.opportunity_title}<br/><span class="font-mono text-accent">${a.location_detail}, ${a.country_name}</span></td>
+                          <td class="py-3 pr-4 text-ink">${a.opportunity_title}<br/><span class="font-mono text-teal-800">${a.location_detail}, ${a.country_name}</span></td>
                           <td class="py-3 pr-4 text-muted">${a.applicant_profession} · ${a.applicant_country}</td>
                           <td class="py-3 pr-4 font-mono text-ink">WA: ${a.whatsapp_number}<br/>${a.applicant_email}</td>
                           <td class="py-3 pr-4 font-mono text-[11px] font-semibold ${a.status === 'Linked / Qualified' ? 'text-emerald-700' : 'text-amber-800'}">${a.status}</td>
                           <td class="py-3">
-                            <button onclick="toggleApplicationStatus('${a.id}')" class="border border-ink px-2.5 py-1 font-mono text-[11px] text-ink hover:bg-canvas">
+                            <button onclick="toggleApplicationStatus('${a.id}')" class="border border-teal-800 px-2.5 py-1 font-mono text-[11px] text-teal-900 hover:bg-canvas">
                               ${a.status === 'Linked / Qualified' ? 'Mark Pending' : 'Link Applicant'}
                             </button>
                           </td>
@@ -1309,7 +1317,7 @@
           <!-- ROLE 2: ADMIN JOB & CASUAL WORKER POSTING INTERFACE -->
           <div class="border border-border bg-surface p-6 space-y-6">
             <div>
-              <p class="font-mono text-xs uppercase text-accent">Admin Role 2 · Post & Advertise Opportunities</p>
+              <p class="font-mono text-xs uppercase text-teal-800 font-semibold">Admin Role 2 · Post & Advertise Opportunities</p>
               <h2 class="text-xl font-semibold text-ink">Post Job or Casual Opportunity by Country, Location & Role</h2>
             </div>
 
@@ -1358,7 +1366,7 @@
                   <input id="opp-featured" type="checkbox" checked class="border-border" />
                   <span>Advertise / Feature this listing on Home & Network pages</span>
                 </label>
-                <button type="submit" class="bg-ink px-6 py-2.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-accent">
+                <button type="submit" class="bg-teal-800 px-6 py-2.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-teal-900">
                   Post Opportunity
                 </button>
               </div>
@@ -1375,7 +1383,7 @@
           <!-- ROLE 1: ADMIN LESSONS, CLASSES, TUTORIALS, VIDEOS & PLANS -->
           <div class="border border-border bg-surface p-6 space-y-6">
             <div>
-              <p class="font-mono text-xs uppercase text-accent">Admin Role 1 · Classes, Lessons, Tutorials, Videos & Plans</p>
+              <p class="font-mono text-xs uppercase text-teal-800 font-semibold">Admin Role 1 · Classes, Lessons, Tutorials, Videos & Plans</p>
               <h2 class="text-xl font-semibold text-ink">Publish New Class / Lesson / Video / Plan</h2>
             </div>
 
@@ -1411,7 +1419,7 @@
                           class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink"></textarea>
               </div>
               <div class="sm:col-span-2 lg:col-span-3 flex justify-end">
-                <button type="submit" class="bg-ink px-6 py-2.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-accent">
+                <button type="submit" class="bg-teal-800 px-6 py-2.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-teal-900">
                   Publish Class & Lesson
                 </button>
               </div>
@@ -1421,13 +1429,13 @@
           <!-- ROLE BREAKDOWN & REGISTERED MEMBERS -->
           <div class="space-y-4">
             <div>
-              <p class="font-mono text-xs uppercase text-accent">Registered Roles Breakdown</p>
+              <p class="font-mono text-xs uppercase text-teal-800 font-semibold">Registered Roles Breakdown</p>
               <h2 class="text-xl font-semibold text-ink">Members by Role / Trade</h2>
             </div>
             <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
               ${roleCounts.map((rc) => `
                 <button onclick="state.adminRoleFilter='${rc.role}'; render()"
-                        class="border p-4 text-left transition-colors ${state.adminRoleFilter === rc.role ? 'border-ink bg-surface ring-1 ring-ink' : 'border-border bg-surface hover:border-ink'}">
+                        class="border p-4 text-left transition-colors ${state.adminRoleFilter === rc.role ? 'border-teal-800 bg-surface ring-1 ring-teal-800' : 'border-border bg-surface hover:border-teal-800'}">
                   <p class="text-xs font-medium text-muted">${rc.role}</p>
                   <p class="mt-1 font-mono text-2xl font-semibold text-ink">${rc.count}</p>
                 </button>
@@ -1466,7 +1474,7 @@
                         return `
                           <tr>
                             <td class="py-3 pr-4 font-medium text-ink">${m.full_name} ${m.username ? `<span class="text-muted font-mono">(@${m.username})</span>` : ''}</td>
-                            <td class="py-3 pr-4"><span class="bg-ink px-2 py-0.5 font-mono text-[11px] text-white">${m.role_trade}</span></td>
+                            <td class="py-3 pr-4"><span class="bg-teal-800 px-2 py-0.5 font-mono text-[11px] text-white">${m.role_trade}</span></td>
                             <td class="py-3 pr-4 text-muted">${m.country_name || m.country_code || '-'}</td>
                             <td class="py-3 pr-4 font-mono text-muted">${m.email}</td>
                             <td class="py-3">
@@ -1629,15 +1637,15 @@
             ${tab !== 'newpass' ? `
               <div class="grid grid-cols-3 border border-border bg-canvas p-1 text-xs font-medium">
                 <button type="button" onclick="openAuth('signup')"
-                        class="py-2 ${tab === 'signup' ? 'bg-ink text-white font-semibold' : 'text-muted hover:text-ink'}">
+                        class="py-2 ${tab === 'signup' ? 'bg-teal-800 text-white font-semibold' : 'text-muted hover:text-ink'}">
                   Sign Up
                 </button>
                 <button type="button" onclick="openAuth('login')"
-                        class="py-2 ${tab === 'login' ? 'bg-ink text-white font-semibold' : 'text-muted hover:text-ink'}">
+                        class="py-2 ${tab === 'login' ? 'bg-teal-800 text-white font-semibold' : 'text-muted hover:text-ink'}">
                   Log In
                 </button>
                 <button type="button" onclick="openAuth('forgot')"
-                        class="py-2 ${tab === 'forgot' ? 'bg-ink text-white font-semibold' : 'text-muted hover:text-ink'}">
+                        class="py-2 ${tab === 'forgot' ? 'bg-teal-800 text-white font-semibold' : 'text-muted hover:text-ink'}">
                   Reset Pass
                 </button>
               </div>
@@ -1656,16 +1664,16 @@
                 <div>
                   <label class="block text-xs font-medium text-ink mb-1">Full Name *</label>
                   <input id="reg-fullname" type="text" required placeholder="Your full name"
-                         class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none" />
+                         class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-teal-800 focus:outline-none" />
                 </div>
                 <div>
                   <label class="block text-xs font-medium text-ink mb-1">Username *</label>
                   <input id="reg-username" type="text" required minlength="3" maxlength="30" placeholder="e.g. planora_pro"
-                         class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none" />
+                         class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-teal-800 focus:outline-none" />
                 </div>
                 <div>
                   <label class="block text-xs font-medium text-ink mb-1">Profession / Role *</label>
-                  <select id="reg-role" required class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none">
+                  <select id="reg-role" required class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-teal-800 focus:outline-none">
                     <option value="">-- Select Your Profession / Role --</option>
                     ${roleOptions}
                   </select>
@@ -1673,11 +1681,11 @@
                 <div>
                   <label class="block text-xs font-medium text-ink mb-1">Email Address *</label>
                   <input id="reg-email" type="email" required placeholder="you@example.com"
-                         class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none" />
+                         class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-teal-800 focus:outline-none" />
                 </div>
                 <div>
                   <label class="block text-xs font-medium text-ink mb-1">Select Country *</label>
-                  <select id="reg-country" required class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none">
+                  <select id="reg-country" required class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-teal-800 focus:outline-none">
                     <option value="">-- Select Your Country --</option>
                     ${countryOptions}
                   </select>
@@ -1685,15 +1693,15 @@
                 <div>
                   <label class="block text-xs font-medium text-ink mb-1">Password *</label>
                   <input id="reg-pass" type="password" required minlength="6" placeholder="Minimum 6 characters"
-                         class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none" />
+                         class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-teal-800 focus:outline-none" />
                 </div>
                 <div>
                   <label class="block text-xs font-medium text-ink mb-1">Confirm Password *</label>
                   <input id="reg-confirm-pass" type="password" required minlength="6" placeholder="Re-enter your password"
-                         class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none" />
+                         class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-teal-800 focus:outline-none" />
                 </div>
                 <button id="signup-submit-btn" type="submit"
-                        class="w-full bg-ink py-2.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-accent">
+                        class="w-full bg-teal-800 py-2.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-teal-900">
                   Sign Up & Send Confirmation Link
                 </button>
               </form>
@@ -1702,18 +1710,18 @@
                 <div>
                   <label class="block text-xs font-medium text-ink mb-1">Email Address</label>
                   <input id="login-email" type="email" required value="${state.pendingConfirmEmail}" placeholder="you@example.com"
-                         class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none" />
+                         class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-teal-800 focus:outline-none" />
                 </div>
                 <div>
                   <label class="block text-xs font-medium text-ink mb-1">Password</label>
                   <input id="login-pass" type="password" required placeholder="Enter your password"
-                         class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none" />
+                         class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-teal-800 focus:outline-none" />
                 </div>
                 <div class="text-right">
-                  <button type="button" onclick="openAuth('forgot')" class="text-xs font-medium text-accent underline">Forgot password?</button>
+                  <button type="button" onclick="openAuth('forgot')" class="text-xs font-medium text-teal-800 underline">Forgot password?</button>
                 </div>
                 <button id="login-submit-btn" type="submit"
-                        class="w-full bg-ink py-2.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-accent">
+                        class="w-full bg-teal-800 py-2.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-teal-900">
                   Log In to Planora
                 </button>
               </form>
@@ -1722,10 +1730,10 @@
                 <div>
                   <label class="block text-xs font-medium text-ink mb-1">Account Email Address</label>
                   <input id="forgot-email" type="email" required value="${state.pendingConfirmEmail}" placeholder="you@example.com"
-                         class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none" />
+                         class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-teal-800 focus:outline-none" />
                 </div>
                 <button id="forgot-submit-btn" type="submit"
-                        class="w-full bg-ink py-2.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-accent">
+                        class="w-full bg-teal-800 py-2.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-teal-900">
                   Send Password Reset Email
                 </button>
               </form>
@@ -1734,15 +1742,15 @@
                 <div>
                   <label class="block text-xs font-medium text-ink mb-1">New Password *</label>
                   <input id="new-pass" type="password" required minlength="6" placeholder="Minimum 6 characters"
-                         class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none" />
+                         class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-teal-800 focus:outline-none" />
                 </div>
                 <div>
                   <label class="block text-xs font-medium text-ink mb-1">Confirm New Password *</label>
                   <input id="confirm-new-pass" type="password" required minlength="6" placeholder="Re-enter new password"
-                         class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none" />
+                         class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-teal-800 focus:outline-none" />
                 </div>
                 <button id="newpass-submit-btn" type="submit"
-                        class="w-full bg-ink py-2.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-accent">
+                        class="w-full bg-teal-800 py-2.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-teal-900">
                   Save New Password
                 </button>
               </form>
@@ -1758,7 +1766,7 @@
       fb.classList.remove('hidden');
       fb.className = type === 'success'
         ? 'border border-emerald-300 bg-emerald-50 p-3.5 text-xs leading-relaxed text-emerald-900'
-        : 'border border-red-300 bg-red-50 p-3.5 text-xs leading-relaxed text-red-800';
+        : 'border border-amber-300 bg-amber-50 p-3.5 text-xs leading-relaxed text-amber-950';
       fb.innerHTML = htmlMessage;
     }
 
@@ -1958,12 +1966,12 @@
 
       return `
         <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 space-y-6">
-          <h1 class="text-3xl font-semibold text-ink">Archicad Classes & Tutorials</h1>
+          <h1 class="font-display text-3xl font-bold text-ink">Archicad Classes & Tutorials</h1>
           <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             ${filtered.map((c) => `
-              <div onclick="navigate('course-detail', { courseId: '${c.id}' })" class="cursor-pointer border border-border bg-surface p-5 hover:border-ink space-y-3">
+              <div onclick="navigate('course-detail', { courseId: '${c.id}' })" class="cursor-pointer border border-border bg-surface p-5 hover:border-teal-800 space-y-3">
                 <img src="${c.thumbnail_url}" alt="${c.title}" class="aspect-video w-full object-cover border border-border" />
-                <p class="font-mono text-xs text-accent">${c.plan_tier || c.category_name} · ${(c.lessons || []).length} lesson(s)</p>
+                <p class="font-mono text-xs text-teal-800 font-semibold">${c.plan_tier || c.category_name} · ${(c.lessons || []).length} lesson(s)</p>
                 <h3 class="text-base font-semibold text-ink">${c.title}</h3>
                 <p class="text-sm text-muted">${c.short_description}</p>
               </div>
@@ -1979,9 +1987,9 @@
       return `
         <div class="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8 space-y-6">
           <button onclick="navigate('courses')" class="font-mono text-xs text-muted hover:text-ink">&larr; BACK TO CLASSES</button>
-          <h1 class="text-3xl font-semibold text-ink">${course.title}</h1>
+          <h1 class="font-display text-3xl font-bold text-ink">${course.title}</h1>
           <p class="text-sm text-muted">${course.full_description}</p>
-          <button onclick="navigate('learn', { courseId: '${course.id}', lessonIndex: 0 })" class="bg-ink px-6 py-3 text-sm font-medium text-white">Start Lesson &rarr;</button>
+          <button onclick="navigate('learn', { courseId: '${course.id}', lessonIndex: 0 })" class="bg-teal-800 px-6 py-3 text-sm font-semibold text-white hover:bg-teal-900">Start Lesson &rarr;</button>
           <div class="divide-y divide-border border border-border bg-surface">
             ${lessons.map((l, i) => `
               <div onclick="navigate('learn', { courseId: '${course.id}', lessonIndex: ${i} })" class="cursor-pointer flex justify-between p-4 hover:bg-canvas">
@@ -2001,7 +2009,7 @@
       return `
         <div class="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8 space-y-4">
           <button onclick="navigate('course-detail', { courseId: '${course.id}' })" class="font-mono text-xs text-muted hover:text-ink">&larr; CLASS OVERVIEW</button>
-          <div class="aspect-video w-full border border-border bg-black">
+          <div class="aspect-video w-full border border-border bg-teal-950">
             <video id="lesson-video-player" src="${current?.video_url || ''}" controls playsinline class="h-full w-full"></video>
           </div>
           <div class="border border-border bg-surface p-5 space-y-1">
@@ -2017,8 +2025,8 @@
     function renderAboutView() {
       return `
         <div class="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8 space-y-4">
-          <p class="font-mono text-xs uppercase text-accent">About</p>
-          <h1 class="text-3xl font-semibold text-ink">${state.siteSettings.about_title}</h1>
+          <p class="font-mono text-xs uppercase text-teal-800 font-semibold">About</p>
+          <h1 class="font-display text-3xl font-bold text-ink">${state.siteSettings.about_title}</h1>
           <p class="text-base text-muted">${state.siteSettings.about_content}</p>
         </div>
       `;
@@ -2027,7 +2035,7 @@
     function renderContactView() {
       return `
         <div class="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8 space-y-6">
-          <h1 class="text-3xl font-semibold text-ink">Contact Planora</h1>
+          <h1 class="font-display text-3xl font-bold text-ink">Contact Planora</h1>
           <div class="grid grid-cols-1 gap-6 border border-border bg-surface p-8 sm:grid-cols-3">
             <div><p class="font-mono text-xs text-muted">EMAIL</p><p class="mt-1 text-sm font-medium">${state.siteSettings.contact_email}</p></div>
             <div><p class="font-mono text-xs text-muted">PHONE</p><p class="mt-1 text-sm font-medium">${state.siteSettings.contact_phone}</p></div>
