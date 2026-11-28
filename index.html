@@ -409,6 +409,7 @@
       activeLessonIndex: 0,
       applyingOppId: null,
       editingOppId: null,
+      expandedOppApplicantsId: null,
       user: null,
       region: DEFAULT_US_REGION,
       siteSettings: {
@@ -432,10 +433,32 @@
         type: 'ALL',
         location: ''
       },
-      filters: { search: '', category: 'ALL', level: 'ALL' },
-      progressMap: JSON.parse(localStorage.getItem('planora_progress') || '{}'),
-      enrollments: JSON.parse(localStorage.getItem('planora_enrollments') || '[]')
+      filters: { search: '', category: 'ALL', level: 'ALL' }
     };
+
+    function getUserApplicationForOpp(oppId) {
+      if (!state.user) return null;
+      const email = (state.user.email || '').trim().toLowerCase();
+      return state.applications.find(
+        (a) => a.opportunity_id === oppId && (
+          a.applicant_user_id === state.user.id ||
+          (a.applicant_email || '').trim().toLowerCase() === email
+        )
+      ) || null;
+    }
+
+    function mergeByIdOrKey(existingList, incomingList, keyFn) {
+      const map = new Map();
+      for (const item of (existingList || [])) {
+        map.set(keyFn(item), item);
+      }
+      for (const item of (incomingList || [])) {
+        const k = keyFn(item);
+        const prev = map.get(k);
+        map.set(k, prev ? { ...prev, ...item } : item);
+      }
+      return Array.from(map.values());
+    }
 
     async function initApp() {
       populateRegionSelectors();
@@ -539,10 +562,12 @@
     async function changeRegion(code) {
       applyRegion(code);
       if (sb && state.user) {
-        await sb.from('profiles').update({
-          preferred_country: state.region.code,
-          preferred_currency: state.region.currency
-        }).eq('id', state.user.id);
+        try {
+          await sb.from('profiles').update({
+            preferred_country: state.region.code,
+            preferred_currency: state.region.currency
+          }).eq('id', state.user.id);
+        } catch (e) {}
       }
       render();
     }
@@ -562,20 +587,15 @@
         last_active_at: nowIso
       };
 
-      const existingIdx = state.members.findIndex((m) => m.email === entry.email || m.id === entry.id);
-      if (existingIdx >= 0) {
-        state.members[existingIdx] = { ...state.members[existingIdx], ...entry };
-      } else {
-        state.members.unshift(entry);
-      }
+      state.members = mergeByIdOrKey(state.members, [entry], (m) => (m.email || m.id).toLowerCase());
       localStorage.setItem('planora_members_registry', JSON.stringify(state.members));
 
       if (sb) {
         try {
           await sb.from('member_directory').upsert(entry, { onConflict: 'id' });
           const { data: dbMembers } = await sb.from('member_directory').select('*').order('last_active_at', { ascending: false });
-          if (dbMembers) {
-            state.members = dbMembers;
+          if (dbMembers && dbMembers.length > 0) {
+            state.members = mergeByIdOrKey(state.members, dbMembers, (m) => (m.email || m.id).toLowerCase());
             localStorage.setItem('planora_members_registry', JSON.stringify(state.members));
           }
         } catch (e) {}
@@ -621,15 +641,13 @@
         state.user = currentUser;
       }
 
-      if (!state.user) return;
-
       try {
         const { data: dbOpps } = await sb
           .from('opportunities')
           .select('*')
           .order('created_at', { ascending: false });
-        if (dbOpps) {
-          state.opportunities = dbOpps;
+        if (dbOpps && dbOpps.length > 0) {
+          state.opportunities = mergeByIdOrKey(state.opportunities, dbOpps, (o) => o.id);
           localStorage.setItem('planora_opportunities', JSON.stringify(state.opportunities));
         }
       } catch (e) {}
@@ -639,8 +657,8 @@
           .from('job_applications')
           .select('*')
           .order('created_at', { ascending: false });
-        if (dbApps) {
-          state.applications = dbApps;
+        if (dbApps && dbApps.length > 0) {
+          state.applications = mergeByIdOrKey(state.applications, dbApps, (a) => a.id);
           localStorage.setItem('planora_job_applications', JSON.stringify(state.applications));
         }
       } catch (e) {}
@@ -650,27 +668,31 @@
           .from('member_directory')
           .select('*')
           .order('last_active_at', { ascending: false });
-        if (dbMembers) {
-          state.members = dbMembers;
+        if (dbMembers && dbMembers.length > 0) {
+          state.members = mergeByIdOrKey(state.members, dbMembers, (m) => (m.email || m.id).toLowerCase());
           localStorage.setItem('planora_members_registry', JSON.stringify(state.members));
         }
       } catch (e) {}
 
-      const [{ data: settings }, { data: cats }, { data: dbCourses }] = await Promise.all([
-        sb.from('site_settings').select('*').eq('id', 1).single(),
-        sb.from('categories').select('*').order('sort_order', { ascending: true }),
-        sb.from('courses').select('*, categories(name), lessons(*)').eq('is_published', true).order('created_at', { ascending: false })
-      ]);
+      if (!state.user) return;
 
-      if (settings) state.siteSettings = settings;
-      if (cats && cats.length > 0) state.categories = cats;
-      if (dbCourses && dbCourses.length > 0) {
-        state.courses = dbCourses.map((c) => ({
-          ...c,
-          category_name: c.categories?.name || 'Archicad',
-          lessons: (c.lessons || []).sort((a, b) => a.position - b.position)
-        }));
-      }
+      try {
+        const [{ data: settings }, { data: cats }, { data: dbCourses }] = await Promise.all([
+          sb.from('site_settings').select('*').eq('id', 1).single(),
+          sb.from('categories').select('*').order('sort_order', { ascending: true }),
+          sb.from('courses').select('*, categories(name), lessons(*)').eq('is_published', true).order('created_at', { ascending: false })
+        ]);
+
+        if (settings) state.siteSettings = settings;
+        if (cats && cats.length > 0) state.categories = cats;
+        if (dbCourses && dbCourses.length > 0) {
+          state.courses = dbCourses.map((c) => ({
+            ...c,
+            category_name: c.categories?.name || 'Archicad',
+            lessons: (c.lessons || []).sort((a, b) => a.position - b.position)
+          }));
+        }
+      } catch (e) {}
     }
 
     function formatDuration(sec) {
@@ -787,7 +809,7 @@
     }
 
     // =========================================================================
-    // PUBLIC HOME VIEW (ONLY ADMIN-POSTED VACANCIES)
+    // PUBLIC HOME VIEW
     // =========================================================================
     function renderHomeView() {
       const featuredAds = state.opportunities.filter((o) => o.is_featured_ad).slice(0, 3);
@@ -882,13 +904,16 @@
     }
 
     function renderOpportunityCard(opp, showAdminActions = false) {
-      const isApplyingThis = state.applyingOppId === opp.id;
+      const existingUserApp = !showAdminActions ? getUserApplicationForOpp(opp.id) : null;
+      const isApplyingThis = !existingUserApp && state.applyingOppId === opp.id;
       const defaultName = state.user?.user_metadata?.full_name || '';
       const defaultRole = state.user?.user_metadata?.role_trade || opp.role_trade;
       const defaultCountry = state.user?.user_metadata?.country_name || state.region.name;
       const defaultEmail = state.user?.email || '';
+
+      const oppApplicants = state.applications.filter((a) => a.opportunity_id === opp.id);
       const clickCount = Number(opp.click_count || 0);
-      const appCount = state.applications.filter((a) => a.opportunity_id === opp.id).length;
+      const isExpandedApplicants = state.expandedOppApplicantsId === opp.id;
 
       return `
         <div class="flex flex-col border border-border bg-surface p-5 space-y-3">
@@ -911,38 +936,94 @@
           <p class="text-sm text-muted">${opp.description}</p>
 
           ${showAdminActions ? `
-            <div class="border border-border bg-canvas px-3 py-2 font-mono text-xs text-ink flex items-center justify-between">
-              <span>APPLICANTS CLICKED / APPLIED:</span>
-              <span class="font-bold text-teal-900">${clickCount} click(s) · ${appCount} submitted</span>
+            <div class="border border-teal-800/30 bg-canvas p-3 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+                <span class="text-muted">CLICKS: <strong>${clickCount}</strong></span>
+                <span class="font-bold text-teal-900">APPLIED: ${oppApplicants.length}</span>
+              </div>
+              <button type="button" onclick="toggleExpandedOppApplicants('${opp.id}')"
+                      class="w-full border border-teal-800 bg-white py-1.5 font-mono text-[11px] font-semibold text-teal-900 hover:bg-teal-50">
+                ${isExpandedApplicants ? 'Hide Applicants for This Vacancy' : `View ${oppApplicants.length} Applicant(s) & Credentials`}
+              </button>
+
+              ${isExpandedApplicants ? `
+                <div class="pt-2 border-t border-border space-y-2.5 text-xs">
+                  ${oppApplicants.length === 0
+                    ? `<p class="text-muted text-center py-2">No one has applied for this vacancy yet.</p>`
+                    : oppApplicants.map((a) => {
+                        const subj = encodeURIComponent(`Planora Application Follow-up: ${opp.title}`);
+                        const body = encodeURIComponent(
+                          `Hello ${a.applicant_name},\n\nRegarding your application for "${opp.title}" (${opp.country_name} · ${opp.location_detail} · Site: ${opp.site_location || '-'}).\n\nPlease share your certificates, recommendation letter, or supporting credentials.\n\nBest regards,\nPlanora Admin`
+                        );
+                        return `
+                          <div class="border border-border bg-white p-2.5 space-y-1">
+                            <div class="flex items-center justify-between gap-2">
+                              <span class="font-semibold text-ink">${a.applicant_name}</span>
+                              <span class="font-mono text-[10px] font-semibold ${a.status === 'Linked / Qualified' ? 'text-emerald-700' : 'text-amber-800'}">${a.status}</span>
+                            </div>
+                            <p class="text-muted">${a.applicant_profession} · ${a.applicant_country}</p>
+                            <p class="font-mono text-[11px] text-ink">Phone/WA: ${a.whatsapp_number}</p>
+                            <p class="font-mono text-[11px] text-ink">Email: ${a.applicant_email}</p>
+                            ${a.notes ? `<p class="text-muted italic">"${a.notes}"</p>` : ''}
+                            <div class="pt-1 flex flex-wrap gap-2">
+                              <a href="mailto:${encodeURIComponent(a.applicant_email)}?subject=${subj}&body=${body}"
+                                 class="bg-teal-800 px-2 py-1 font-mono text-[10px] font-semibold text-white hover:bg-teal-900">
+                                Email Applicant
+                              </a>
+                              <button type="button" onclick="toggleApplicationStatus('${a.id}')"
+                                      class="border border-teal-800 px-2 py-1 font-mono text-[10px] text-teal-900">
+                                ${a.status === 'Linked / Qualified' ? 'Mark Pending' : 'Link Applicant'}
+                              </button>
+                            </div>
+                          </div>
+                        `;
+                      }).join('')
+                  }
+                </div>
+              ` : ''}
             </div>
           ` : ''}
 
-          ${!showAdminActions ? `
-            <div class="pt-2">
-              <button onclick="recordOpportunityClickAndToggleForm('${opp.id}')" class="w-full bg-teal-800 py-2 text-xs font-semibold uppercase tracking-wider text-white hover:bg-teal-900">
-                ${isApplyingThis ? 'Close Application Form' : 'Apply for This Vacancy'}
-              </button>
-            </div>
-            ${isApplyingThis ? `
-              <form onsubmit="submitJobApplication(event, '${opp.id}')" class="mt-2 border-t border-border pt-3 space-y-2.5 text-xs">
-                <p class="font-mono text-[11px] text-teal-800">SUBMIT YOUR CREDENTIALS TO ADMIN</p>
-                <input name="applicant_name" type="text" required value="${defaultName}" placeholder="Full Name *"
-                       class="w-full border border-border bg-canvas px-2.5 py-1.5 text-ink" />
-                <select name="applicant_profession" required class="w-full border border-border bg-canvas px-2.5 py-1.5 text-ink">
-                  ${SPECIALIST_ROLES.map((r) => `<option value="${r}" ${defaultRole === r ? 'selected' : ''}>${r}</option>`).join('')}
-                </select>
-                <input name="applicant_country" type="text" required value="${defaultCountry}" placeholder="Your Country *"
-                       class="w-full border border-border bg-canvas px-2.5 py-1.5 text-ink" />
-                <input name="whatsapp_number" type="text" required placeholder="Phone / WhatsApp Number *"
-                       class="w-full border border-border bg-canvas px-2.5 py-1.5 text-ink" />
-                <input name="applicant_email" type="email" required value="${defaultEmail}" placeholder="Email Address *"
-                       class="w-full border border-border bg-canvas px-2.5 py-1.5 text-ink" />
-                <textarea name="notes" rows="2" placeholder="Experience, certificates available, or notes..."
-                          class="w-full border border-border bg-canvas px-2.5 py-1.5 text-ink"></textarea>
-                <button type="submit" class="w-full bg-accent py-2 font-semibold text-white">Send Application to Admin</button>
-              </form>
-            ` : ''}
-          ` : ''}
+          ${!showAdminActions ? (
+            existingUserApp ? `
+              <div class="mt-2 border border-emerald-300 bg-emerald-50 p-3 space-y-1 text-xs">
+                <p class="font-mono text-[11px] font-bold text-emerald-900">
+                  APPLICATION SUBMITTED · ALREADY APPLIED
+                </p>
+                <p class="text-emerald-950 font-medium">
+                  Status: <strong>${existingUserApp.status === 'Linked / Qualified' ? 'Linked / Qualified' : 'Pending Approval'}</strong> · Delivered to Admin &#10003;
+                </p>
+                <p class="text-[11px] text-emerald-800">
+                  You have already applied for this vacancy and cannot apply again on the same opportunity.
+                </p>
+              </div>
+            ` : `
+              <div class="pt-2">
+                <button onclick="recordOpportunityClickAndToggleForm('${opp.id}')" class="w-full bg-teal-800 py-2 text-xs font-semibold uppercase tracking-wider text-white hover:bg-teal-900">
+                  ${isApplyingThis ? 'Close Application Form' : 'Apply for This Vacancy'}
+                </button>
+              </div>
+              ${isApplyingThis ? `
+                <form onsubmit="submitJobApplication(event, '${opp.id}')" class="mt-2 border-t border-border pt-3 space-y-2.5 text-xs">
+                  <p class="font-mono text-[11px] text-teal-800">SUBMIT YOUR CREDENTIALS TO ADMIN</p>
+                  <input name="applicant_name" type="text" required value="${defaultName}" placeholder="Full Name *"
+                         class="w-full border border-border bg-canvas px-2.5 py-1.5 text-ink" />
+                  <select name="applicant_profession" required class="w-full border border-border bg-canvas px-2.5 py-1.5 text-ink">
+                    ${SPECIALIST_ROLES.map((r) => `<option value="${r}" ${defaultRole === r ? 'selected' : ''}>${r}</option>`).join('')}
+                  </select>
+                  <input name="applicant_country" type="text" required value="${defaultCountry}" placeholder="Your Country *"
+                         class="w-full border border-border bg-canvas px-2.5 py-1.5 text-ink" />
+                  <input name="whatsapp_number" type="text" required placeholder="Phone / WhatsApp Number *"
+                         class="w-full border border-border bg-canvas px-2.5 py-1.5 text-ink" />
+                  <input name="applicant_email" type="email" required value="${defaultEmail}" placeholder="Email Address *"
+                         class="w-full border border-border bg-canvas px-2.5 py-1.5 text-ink" />
+                  <textarea name="notes" rows="2" placeholder="Experience, certificates available, or notes..."
+                            class="w-full border border-border bg-canvas px-2.5 py-1.5 text-ink"></textarea>
+                  <button type="submit" class="w-full bg-accent py-2 font-semibold text-white">Submit Application (Pending Approval)</button>
+                </form>
+              ` : ''}
+            `
+          ) : ''}
 
           <div class="mt-auto pt-3 border-t border-border flex flex-wrap items-center justify-between gap-2 text-xs">
             <span class="font-mono text-muted">${opp.contact_info || 'Managed by Planora Admin'}</span>
@@ -964,7 +1045,17 @@
       `;
     }
 
+    function toggleExpandedOppApplicants(oppId) {
+      state.expandedOppApplicantsId = state.expandedOppApplicantsId === oppId ? null : oppId;
+      render();
+    }
+
     async function recordOpportunityClickAndToggleForm(oppId) {
+      if (getUserApplicationForOpp(oppId)) {
+        render();
+        return;
+      }
+
       const opening = state.applyingOppId !== oppId;
       state.applyingOppId = opening ? oppId : null;
 
@@ -1010,12 +1101,18 @@
 
     async function submitJobApplication(e, oppId) {
       e.preventDefault();
+      if (getUserApplicationForOpp(oppId)) {
+        alert('You have already applied for this opportunity.');
+        render();
+        return;
+      }
+
       const opp = state.opportunities.find((o) => o.id === oppId);
       if (!opp) return;
 
       const fd = new FormData(e.target);
       const appRecord = {
-        id: 'app-' + Date.now(),
+        id: 'app-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
         created_at: new Date().toISOString(),
         opportunity_id: opp.id,
         opportunity_title: opp.title,
@@ -1023,26 +1120,31 @@
         country_name: opp.country_name,
         location_detail: opp.location_detail,
         site_location: opp.site_location || '',
+        applicant_user_id: state.user?.id || '',
         applicant_name: String(fd.get('applicant_name') || '').trim(),
         applicant_profession: String(fd.get('applicant_profession') || '').trim(),
         applicant_country: String(fd.get('applicant_country') || '').trim(),
         whatsapp_number: String(fd.get('whatsapp_number') || '').trim(),
         applicant_email: String(fd.get('applicant_email') || '').trim(),
         notes: String(fd.get('notes') || '').trim(),
-        status: 'Pending Review'
+        status: 'Pending Approval'
       };
 
       state.applications.unshift(appRecord);
       localStorage.setItem('planora_job_applications', JSON.stringify(state.applications));
       state.applyingOppId = null;
 
-      if (sb && state.user) {
+      if (sb) {
         try {
-          await sb.from('job_applications').insert([appRecord]);
+          const { error } = await sb.from('job_applications').insert([appRecord]);
+          if (!error) {
+            appRecord.status = 'Delivered to Admin';
+            localStorage.setItem('planora_job_applications', JSON.stringify(state.applications));
+          }
         } catch (err) {}
       }
 
-      alert('Application submitted! The Admin can now view your details and reach out via email.');
+      alert('Application submitted! It now shows Pending Approval / Delivered to Admin, and duplicate applications on this vacancy are locked.');
       render();
     }
 
@@ -1064,6 +1166,7 @@
       if (!isAdminUser()) return;
       state.opportunities = state.opportunities.filter((o) => o.id !== oppId);
       if (state.editingOppId === oppId) state.editingOppId = null;
+      if (state.expandedOppApplicantsId === oppId) state.expandedOppApplicantsId = null;
       localStorage.setItem('planora_opportunities', JSON.stringify(state.opportunities));
       if (sb && state.user) {
         try {
@@ -1179,7 +1282,7 @@
             <div>
               <p class="font-mono text-xs uppercase text-teal-800 font-semibold">Admin Control Panel · ${state.user.email}</p>
               <h1 class="mt-1 font-display text-3xl font-bold text-ink">Admin Dashboard</h1>
-              <p class="mt-1 text-sm text-muted">Post/edit/delete vacancies with Profession + Country + Location + Site Location, track clicks, review applicants & email them, and view all registered members.</p>
+              <p class="mt-1 text-sm text-muted">Post/edit/delete vacancies with Profession + Country + Location + Site Location, inspect applicants per job, send emails for certificates/recommendations, and see all registered members.</p>
             </div>
             <button onclick="syncAuthAndData().then(() => render())" class="border border-border bg-surface px-4 py-2 font-mono text-xs text-ink hover:border-ink">
               REFRESH ALL DATA
@@ -1201,7 +1304,7 @@
             <div class="border border-border bg-surface p-6">
               <p class="font-mono text-xs uppercase text-muted">Applicants</p>
               <p class="mt-2 text-3xl font-semibold text-ink">${state.applications.length}</p>
-              <p class="mt-1 text-xs text-muted">Ready to email & link</p>
+              <p class="mt-1 text-xs text-muted">Delivered & ready to email</p>
             </div>
             <div class="border border-border bg-surface p-6">
               <p class="font-mono text-xs uppercase text-muted">Total Lessons</p>
@@ -1210,12 +1313,12 @@
             </div>
           </div>
 
-          <!-- APPLICANTS & DIRECT EMAIL (FOR CERTIFICATES / RECOMMENDATIONS) -->
+          <!-- ALL APPLICANTS & DIRECT EMAIL -->
           <div class="border border-border bg-surface p-6 space-y-4">
             <div>
-              <p class="font-mono text-xs uppercase text-teal-800 font-semibold">Applicants & Credentials</p>
-              <h2 class="text-xl font-semibold text-ink">Applicants Who Applied on the Website</h2>
-              <p class="text-xs text-muted mt-1">View applicant credentials, phone/WhatsApp, and email, then click <strong>Email Applicant</strong> to request certificates or recommendations.</p>
+              <p class="font-mono text-xs uppercase text-teal-800 font-semibold">Applicants & Credentials Directory</p>
+              <h2 class="text-xl font-semibold text-ink">All Submitted Applications (${state.applications.length})</h2>
+              <p class="text-xs text-muted mt-1">Every application submitted on the public site appears here and under its specific vacancy below. Click <strong>Email Applicant</strong> to request certificates or recommendations.</p>
             </div>
 
             <div class="overflow-x-auto">
@@ -1223,10 +1326,10 @@
                 <thead>
                   <tr class="border-b border-border font-mono text-muted">
                     <th class="py-2.5 pr-4">APPLICANT & NOTES</th>
-                    <th class="py-2.5 pr-4">VACANCY & LOCATIONS</th>
+                    <th class="py-2.5 pr-4">VACANCY & 3 LOCATIONS</th>
                     <th class="py-2.5 pr-4">PROFESSION & COUNTRY</th>
                     <th class="py-2.5 pr-4">PHONE & EMAIL</th>
-                    <th class="py-2.5 pr-4">STATUS</th>
+                    <th class="py-2.5 pr-4">DELIVERY / STATUS</th>
                     <th class="py-2.5">ACTIONS</th>
                   </tr>
                 </thead>
@@ -1236,7 +1339,7 @@
                     : state.applications.map((a) => {
                         const subject = encodeURIComponent(`Planora Application Follow-up: ${a.opportunity_title}`);
                         const body = encodeURIComponent(
-                          `Hello ${a.applicant_name},\n\nThank you for applying for "${a.opportunity_title}" (${a.location_detail}${a.site_location ? ' / ' + a.site_location : ''}, ${a.country_name}).\n\nPlease reply with your relevant certificates, recommendation letter, or supporting documents for review.\n\nBest regards,\nPlanora Admin`
+                          `Hello ${a.applicant_name},\n\nThank you for applying for "${a.opportunity_title}" (${a.country_name} · ${a.location_detail || '-'} · Site: ${a.site_location || '-'}).\n\nPlease reply with your relevant certificates, recommendation letter, or supporting credentials.\n\nBest regards,\nPlanora Admin`
                         );
                         return `
                           <tr>
@@ -1247,14 +1350,16 @@
                             </td>
                             <td class="py-3 pr-4 text-muted">${a.applicant_profession} · ${a.applicant_country}</td>
                             <td class="py-3 pr-4 font-mono text-ink">Phone/WA: ${a.whatsapp_number}<br/>${a.applicant_email}</td>
-                            <td class="py-3 pr-4 font-mono text-[11px] font-semibold ${a.status === 'Linked / Qualified' ? 'text-emerald-700' : 'text-amber-800'}">${a.status}</td>
+                            <td class="py-3 pr-4 font-mono text-[11px] font-semibold text-emerald-700">
+                              &#10003; Delivered (${a.status || 'Delivered to Admin'})
+                            </td>
                             <td class="py-3 space-y-1.5">
                               <a href="mailto:${encodeURIComponent(a.applicant_email)}?subject=${subject}&body=${body}"
                                  class="inline-block bg-teal-800 px-2.5 py-1 font-mono text-[11px] font-semibold text-white hover:bg-teal-900">
                                 Email Applicant
                               </a><br/>
                               <button onclick="toggleApplicationStatus('${a.id}')" class="border border-teal-800 px-2.5 py-1 font-mono text-[11px] text-teal-900 hover:bg-canvas">
-                                ${a.status === 'Linked / Qualified' ? 'Mark Pending' : 'Link Applicant'}
+                                ${a.status === 'Linked / Qualified' ? 'Mark Delivered' : 'Link Applicant'}
                               </button>
                             </td>
                           </tr>
@@ -1340,7 +1445,7 @@
             </form>
 
             <div class="pt-4 border-t border-border space-y-4">
-              <h3 class="text-base font-semibold text-ink">Active Vacancies (${state.opportunities.length}) — Edit or Delete Taken Opportunities</h3>
+              <h3 class="text-base font-semibold text-ink">Posted Vacancies (${state.opportunities.length}) — Applicants Per Job, Edit or Delete</h3>
               ${state.opportunities.length === 0
                 ? `<div class="border border-border bg-canvas p-8 text-center text-sm text-muted">No vacancies currently active. Use the form above to post a vacancy.</div>`
                 : `<div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">${state.opportunities.map((o) => renderOpportunityCard(o, true)).join('')}</div>`
@@ -1466,7 +1571,7 @@
       if (!isAdminUser()) return;
       const target = state.applications.find((a) => a.id === appId);
       if (!target) return;
-      target.status = target.status === 'Linked / Qualified' ? 'Pending Review' : 'Linked / Qualified';
+      target.status = target.status === 'Linked / Qualified' ? 'Delivered to Admin' : 'Linked / Qualified';
       localStorage.setItem('planora_job_applications', JSON.stringify(state.applications));
       if (sb && state.user) {
         try {
@@ -1859,9 +1964,7 @@
         country_name: selectedCountry.name,
         last_active_at: null
       };
-      const idx = state.members.findIndex((m) => m.email === email);
-      if (idx >= 0) state.members[idx] = { ...state.members[idx], ...memberRecord };
-      else state.members.unshift(memberRecord);
+      state.members = mergeByIdOrKey(state.members, [memberRecord], (m) => (m.email || m.id).toLowerCase());
       localStorage.setItem('planora_members_registry', JSON.stringify(state.members));
 
       try {
