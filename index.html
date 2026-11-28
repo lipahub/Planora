@@ -34,14 +34,12 @@
     body { background-color: #FAFAFA; color: #18181B; font-family: 'Inter', sans-serif; }
     .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
-    /* Clear, full-color background banner on home dashboard after login */
     .hero-banner-bg {
       background-image: url('1000502779.png');
       background-size: cover;
       background-position: center top;
     }
 
-    /* Bold eye-catching teal headline style (no red or black) */
     .hero-headline-teal {
       color: #0F5C6E;
       text-shadow:
@@ -50,7 +48,6 @@
         0 2px 4px rgba(15, 92, 110, 0.25);
     }
 
-    /* Relief / raised embossed writing effect */
     .relief-text {
       text-shadow:
         0 1px 0 rgba(255, 255, 255, 0.95),
@@ -76,39 +73,35 @@
         <img src="logo.jpg" alt="Planora — Design, Learn, Build, Grow" class="h-11 sm:h-12 w-auto object-contain mix-blend-multiply" />
       </button>
 
-      <!-- Desktop Navigation (Only visible once signed in) -->
       <nav id="desktop-main-nav" class="hidden items-center gap-6 text-sm font-medium">
         <button onclick="navigate('home')" class="nav-link text-muted hover:text-ink" data-view="home">Home</button>
         <button onclick="navigate('network')" class="nav-link text-muted hover:text-ink" data-view="network">Jobs & Casuals</button>
         <button onclick="navigate('courses')" class="nav-link text-muted hover:text-ink" data-view="courses">Archicad Courses</button>
-        <button id="desktop-admin-link" onclick="navigate('admin')" class="hidden nav-link font-semibold text-accent hover:text-ink" data-view="admin">Admin</button>
+        <button id="desktop-admin-link" onclick="navigate('admin')" class="hidden nav-link font-semibold text-teal-800 hover:text-ink" data-view="admin">Admin</button>
         <button onclick="navigate('about')" class="nav-link text-muted hover:text-ink" data-view="about">About</button>
         <button onclick="navigate('contact')" class="nav-link text-muted hover:text-ink" data-view="contact">Contact</button>
       </nav>
 
-      <!-- Country/Currency & Auth Controls -->
       <div class="flex items-center gap-2.5 sm:gap-4">
         <div class="hidden sm:flex items-center gap-1.5 border border-border bg-canvas px-2.5 py-1 text-xs">
-          <span class="text-accent font-mono">COUNTRY</span>
+          <span class="text-teal-800 font-mono">COUNTRY</span>
           <select id="desktop-region-select" onchange="changeRegion(this.value)" class="bg-transparent font-mono text-xs font-medium text-ink focus:outline-none cursor-pointer"></select>
         </div>
 
         <div id="auth-controls-desktop" class="flex items-center gap-2 sm:gap-3"></div>
 
-        <!-- Mobile Menu Toggle (Only visible once signed in) -->
         <button id="mobile-menu-toggle" onclick="toggleMobileMenu()" class="hidden border border-border px-2.5 py-1.5 text-xs font-mono text-ink">
           MENU
         </button>
       </div>
     </div>
 
-    <!-- Mobile Navigation Drawer -->
     <div id="mobile-menu" class="hidden border-t border-border bg-surface px-4 py-4 md:hidden space-y-3">
       <div class="flex flex-col space-y-2 text-sm font-medium text-left">
         <button onclick="navigate('home'); toggleMobileMenu()" class="py-1 text-left">Home</button>
         <button onclick="navigate('network'); toggleMobileMenu()" class="py-1 text-left">Jobs & Casual Workers</button>
         <button onclick="navigate('courses'); toggleMobileMenu()" class="py-1 text-left">Archicad Courses</button>
-        <button id="mobile-admin-link" onclick="navigate('admin'); toggleMobileMenu()" class="hidden py-1 text-left font-semibold text-accent">Admin Dashboard</button>
+        <button id="mobile-admin-link" onclick="navigate('admin'); toggleMobileMenu()" class="hidden py-1 text-left font-semibold text-teal-800">Admin Dashboard</button>
         <button onclick="navigate('about'); toggleMobileMenu()" class="py-1 text-left">About</button>
         <button onclick="navigate('contact'); toggleMobileMenu()" class="py-1 text-left">Contact</button>
       </div>
@@ -120,10 +113,8 @@
     </div>
   </header>
 
-  <!-- MAIN DYNAMIC VIEWPORT -->
   <main id="app-root" class="flex-1"></main>
 
-  <!-- FOOTER -->
   <footer class="border-t border-border bg-surface py-10 mt-16">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-muted">
       <div class="flex items-center gap-3">
@@ -134,11 +125,7 @@
     </div>
   </footer>
 
-  <!-- APPLICATION LOGIC -->
   <script>
-    // =========================================================================
-    // 1. SUPABASE & ADMIN CONFIGURATION
-    // =========================================================================
     const SUPABASE_URL = 'https://rxqntupwrdnnmxhshoiu.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_Y-dB99tSHH1NgU9h15nHpQ_aK-4r__y';
     const SITE_REDIRECT_URL = 'https://lipahub.github.io/Planora/';
@@ -156,9 +143,6 @@
       return Boolean(email && ADMIN_EMAILS.includes(email));
     }
 
-    // =========================================================================
-    // 2. SPECIALIZED ROLES / TRADES & COUNTRIES
-    // =========================================================================
     const SPECIALIST_ROLES = [
       'Architect',
       'Structural Engineer',
@@ -371,108 +355,6 @@
 
     const DEFAULT_US_REGION = ALL_COUNTRIES.find((c) => c.code === 'US');
 
-    // =========================================================================
-    // 3. SAMPLE JOBS, CASUAL WORKERS & ARCHICAD COURSES
-    // =========================================================================
-    const SAMPLE_OPPORTUNITIES = [
-      {
-        id: 'opp-1',
-        category_type: 'Professional Job',
-        role_trade: 'Quantity Surveyor',
-        title: 'Quantity Surveyor — Commercial Building BOQ & Cost Control',
-        country_code: 'CM',
-        country_name: 'Cameroon',
-        location_detail: 'Douala',
-        description: 'Prepare measurements, Bills of Quantities, cost estimates, and site valuations.',
-        contact_info: 'Reviewed & Linked by Planora Admin',
-        is_featured_ad: true
-      },
-      {
-        id: 'opp-2',
-        category_type: 'Professional Job',
-        role_trade: 'Civil Engineer',
-        title: 'Site Civil Engineer — Highway & Drainage Works',
-        country_code: 'KE',
-        country_name: 'Kenya',
-        location_detail: 'Kitale / Trans-Nzoia Site',
-        description: 'Supervise earthworks, drainage alignment, and material quality checks on site.',
-        contact_info: 'Reviewed & Linked by Planora Admin',
-        is_featured_ad: true
-      },
-      {
-        id: 'opp-3',
-        category_type: 'Professional Job',
-        role_trade: 'Architect',
-        title: 'BIM & Residential Architect (Archicad)',
-        country_code: 'CM',
-        country_name: 'Cameroon',
-        location_detail: 'Douala / Yaoundé',
-        description: 'Prepare floor plans, sections, elevations, and 3D presentation views.',
-        contact_info: 'Reviewed & Linked by Planora Admin',
-        is_featured_ad: false
-      },
-      {
-        id: 'opp-4',
-        category_type: 'Professional Job',
-        role_trade: 'Structural Engineer',
-        title: 'Structural Engineer — Reinforced Concrete Frame',
-        country_code: 'NG',
-        country_name: 'Nigeria',
-        location_detail: 'Lagos Island',
-        description: 'Review structural drawings, reinforcement schedules, and foundation details.',
-        contact_info: 'Reviewed & Linked by Planora Admin',
-        is_featured_ad: false
-      },
-      {
-        id: 'opp-5',
-        category_type: 'Professional Job',
-        role_trade: 'Lab Technician',
-        title: 'Materials Lab Technician — Soil & Concrete Testing',
-        country_code: 'KE',
-        country_name: 'Kenya',
-        location_detail: 'Eldoret / Western Corridor',
-        description: 'Conduct cube crushing, slump, CBR, and compaction tests for road & building works.',
-        contact_info: 'Reviewed & Linked by Planora Admin',
-        is_featured_ad: true
-      },
-      {
-        id: 'opp-6',
-        category_type: 'Casual Worker',
-        role_trade: 'Builder',
-        title: 'Masonry & Blockwork Builders Needed',
-        country_code: 'KE',
-        country_name: 'Kenya',
-        location_detail: 'Matisi / Kitale Town',
-        description: 'Masons needed for walling, plastering, and site construction work.',
-        contact_info: 'Reviewed & Linked by Planora Admin',
-        is_featured_ad: false
-      },
-      {
-        id: 'opp-7',
-        category_type: 'Casual Worker',
-        role_trade: 'Plumber',
-        title: 'Site Plumbers Needed — Piping & Sanitary Fittings',
-        country_code: 'TZ',
-        country_name: 'Tanzania',
-        location_detail: 'Dar es Salaam',
-        description: 'Water supply piping, drainage installation, and sanitary fitting work.',
-        contact_info: 'Reviewed & Linked by Planora Admin',
-        is_featured_ad: false
-      },
-      {
-        id: 'opp-8',
-        category_type: 'Casual Worker',
-        role_trade: 'Casual Worker',
-        title: 'General Site Labourers & Excavation Crew',
-        country_code: 'KE',
-        country_name: 'Kenya',
-        location_detail: 'Nairobi / Kitale',
-        description: 'Daily casual workers needed for trenching, loading, site cleanup, and helper tasks.',
-        contact_info: 'Reviewed & Linked by Planora Admin',
-        is_featured_ad: true
-      }
-    ];
-
     const DEFAULT_CATEGORIES = [
       { id: 'cat-1', name: 'Archicad Basics', description: 'Interface mastery, workspace setup, navigation, and BIM fundamentals.' },
       { id: 'cat-2', name: '2D Architectural Drawings', description: 'Drafting precision, line weights, fills, dimensions, and annotation standards.' },
@@ -518,9 +400,6 @@
       }
     ];
 
-    // =========================================================================
-    // 4. APPLICATION STATE
-    // =========================================================================
     const state = {
       view: 'login',
       authTab: 'signup',
@@ -529,11 +408,12 @@
       selectedCourseId: null,
       activeLessonIndex: 0,
       applyingOppId: null,
+      editingOppId: null,
       user: null,
       region: DEFAULT_US_REGION,
       siteSettings: {
         hero_headline: 'Planora — Master Architectural Design, One Lesson at a Time.',
-        hero_subheadline: 'Architectural and civil engineering structures — explore classes and tutorials, browse jobs and casual work by location, and apply directly.',
+        hero_subheadline: 'Architectural and civil engineering structures — explore classes and tutorials, browse vacancies by country, location & site, and apply directly.',
         about_title: 'Official Planora Network',
         about_content: 'Planora connects Architects, Structural Engineers, Civil Engineers, Builders, Plumbers, Quantity Surveyors, Lab Technicians, and Casual Workers across countries with structured tutorials and admin-managed opportunities.',
         contact_email: 'admissions@planora.arch',
@@ -544,7 +424,7 @@
       courses: JSON.parse(localStorage.getItem('planora_courses') || 'null') || [...SAMPLE_COURSES],
       members: JSON.parse(localStorage.getItem('planora_members_registry') || '[]'),
       adminRoleFilter: 'ALL',
-      opportunities: JSON.parse(localStorage.getItem('planora_opportunities') || 'null') || [...SAMPLE_OPPORTUNITIES],
+      opportunities: JSON.parse(localStorage.getItem('planora_opportunities') || '[]'),
       applications: JSON.parse(localStorage.getItem('planora_job_applications') || '[]'),
       oppFilters: {
         country: 'ALL',
@@ -557,9 +437,6 @@
       enrollments: JSON.parse(localStorage.getItem('planora_enrollments') || '[]')
     };
 
-    // =========================================================================
-    // 5. INITIALIZATION, AUTH CALLBACKS & ACTIVE MEMBER TRACKING
-    // =========================================================================
     async function initApp() {
       populateRegionSelectors();
       await detectVisitorRegion();
@@ -599,6 +476,19 @@
       if (hash.includes('access_token=') || hash.includes('type=signup') || search.includes('code=')) {
         const { data: { user } } = await sb.auth.getUser();
         if (user && user.email_confirmed_at) {
+          const meta = user.user_metadata || {};
+          try {
+            await sb.from('member_directory').upsert({
+              id: user.id,
+              full_name: meta.full_name || user.email.split('@')[0],
+              username: meta.username || '',
+              email: user.email,
+              role_trade: ADMIN_EMAILS.includes(user.email.toLowerCase()) ? 'Admin' : (meta.role_trade || 'Casual Worker'),
+              country_code: meta.country_code || state.region.code,
+              country_name: meta.country_name || state.region.name,
+              last_active_at: new Date().toISOString()
+            }, { onConflict: 'id' });
+          } catch (e) {}
           await sb.auth.signOut();
           window.history.replaceState({}, document.title, window.location.pathname);
           state.authTab = 'login';
@@ -684,7 +574,7 @@
         try {
           await sb.from('member_directory').upsert(entry, { onConflict: 'id' });
           const { data: dbMembers } = await sb.from('member_directory').select('*').order('last_active_at', { ascending: false });
-          if (dbMembers && dbMembers.length > 0) {
+          if (dbMembers) {
             state.members = dbMembers;
             localStorage.setItem('planora_members_registry', JSON.stringify(state.members));
           }
@@ -737,10 +627,10 @@
         const { data: dbOpps } = await sb
           .from('opportunities')
           .select('*')
-          .eq('is_approved', true)
           .order('created_at', { ascending: false });
-        if (dbOpps && dbOpps.length > 0) {
+        if (dbOpps) {
           state.opportunities = dbOpps;
+          localStorage.setItem('planora_opportunities', JSON.stringify(state.opportunities));
         }
       } catch (e) {}
 
@@ -749,8 +639,20 @@
           .from('job_applications')
           .select('*')
           .order('created_at', { ascending: false });
-        if (dbApps && dbApps.length > 0) {
+        if (dbApps) {
           state.applications = dbApps;
+          localStorage.setItem('planora_job_applications', JSON.stringify(state.applications));
+        }
+      } catch (e) {}
+
+      try {
+        const { data: dbMembers } = await sb
+          .from('member_directory')
+          .select('*')
+          .order('last_active_at', { ascending: false });
+        if (dbMembers) {
+          state.members = dbMembers;
+          localStorage.setItem('planora_members_registry', JSON.stringify(state.members));
         }
       } catch (e) {}
 
@@ -769,27 +671,8 @@
           lessons: (c.lessons || []).sort((a, b) => a.position - b.position)
         }));
       }
-
-      const [{ data: prog }, { data: enr }] = await Promise.all([
-        sb.from('lesson_progress').select('*').eq('user_id', state.user.id),
-        sb.from('enrollments').select('course_id').eq('user_id', state.user.id)
-      ]);
-      if (prog) {
-        prog.forEach((p) => {
-          state.progressMap[p.lesson_id] = {
-            watched_seconds: p.watched_seconds,
-            is_completed: p.is_completed
-          };
-        });
-      }
-      if (enr) {
-        state.enrollments = enr.map((e) => e.course_id);
-      }
     }
 
-    // =========================================================================
-    // 6. HELPERS & STRICT ADMIN / AUTH GUARD
-    // =========================================================================
     function formatDuration(sec) {
       if (!sec || sec <= 0) return '0m';
       const m = Math.floor(sec / 60);
@@ -830,9 +713,6 @@
       render();
     }
 
-    // =========================================================================
-    // 7. RENDER ENGINE
-    // =========================================================================
     function render() {
       renderAuthHeader();
       const root = document.getElementById('app-root');
@@ -884,7 +764,7 @@
 
         const roleLabel = isAdminUser() ? 'Admin' : (state.user?.user_metadata?.role_trade || 'Member');
         desktopEl.innerHTML = `
-          <span class="hidden lg:inline border border-border bg-canvas px-2.5 py-1 font-mono text-[11px] text-accent">${roleLabel}</span>
+          <span class="hidden lg:inline border border-border bg-canvas px-2.5 py-1 font-mono text-[11px] text-teal-900">${roleLabel}</span>
           <button onclick="handleLogout()" class="border border-border px-3 py-1.5 text-xs font-medium text-ink hover:bg-canvas">Log Out</button>
         `;
         mobileEl.innerHTML = `
@@ -899,15 +779,15 @@
         document.getElementById('mobile-menu').classList.add('hidden');
 
         desktopEl.innerHTML = `
-          <button onclick="openAuth('signup')" class="px-3 py-1.5 text-xs sm:text-sm font-medium ${state.authTab === 'signup' ? 'bg-ink text-white' : 'text-muted hover:text-ink'}">Sign Up</button>
-          <button onclick="openAuth('login')" class="px-3 py-1.5 text-xs sm:text-sm font-medium ${state.authTab === 'login' ? 'bg-ink text-white' : 'border border-border text-ink hover:bg-canvas'}">Log In</button>
+          <button onclick="openAuth('signup')" class="px-3 py-1.5 text-xs sm:text-sm font-medium ${state.authTab === 'signup' ? 'bg-teal-800 text-white' : 'text-muted hover:text-ink'}">Sign Up</button>
+          <button onclick="openAuth('login')" class="px-3 py-1.5 text-xs sm:text-sm font-medium ${state.authTab === 'login' ? 'bg-teal-800 text-white' : 'border border-border text-ink hover:bg-canvas'}">Log In</button>
         `;
         mobileEl.innerHTML = '';
       }
     }
 
     // =========================================================================
-    // 8. PUBLIC / MEMBER HOME (CLEAR BACKGROUND BANNER + RELIEF WRITING)
+    // PUBLIC HOME VIEW (ONLY ADMIN-POSTED VACANCIES)
     // =========================================================================
     function renderHomeView() {
       const featuredAds = state.opportunities.filter((o) => o.is_featured_ad).slice(0, 3);
@@ -921,9 +801,7 @@
 
       return `
         <section class="relative overflow-hidden border-b border-border bg-canvas">
-          <!-- Clear, full-color background image -->
           <div class="hero-banner-bg absolute inset-0 pointer-events-none" aria-hidden="true"></div>
-          <!-- Light translucent veil so text remains legible while keeping the photo clear -->
           <div class="absolute inset-0 bg-white/40 pointer-events-none" aria-hidden="true"></div>
 
           <div class="relative z-10 mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 space-y-6">
@@ -939,7 +817,6 @@
               Architectural and civil engineering structures — ${state.siteSettings.hero_subheadline}
             </p>
 
-            <!-- Below banner info: Relief-fonted writings for connection, job connections, vacancies, plumbing & all available professionals -->
             <div class="border border-zinc-400 bg-white/85 p-5 space-y-3">
               <p class="font-mono text-xs uppercase tracking-wider text-teal-900 font-semibold relief-text">
                 Connections, Vacancies & Available Professionals
@@ -959,7 +836,7 @@
                 Take Courses & Lessons &rarr;
               </button>
               <button onclick="navigate('network', { oppType: 'Professional Job' })" class="border border-teal-900 bg-white/95 px-5 py-3 text-xs sm:text-sm font-semibold text-teal-950 hover:bg-white">
-                Browse & Apply for Jobs
+                Browse & Apply for Vacancies
               </button>
               <button onclick="navigate('network', { oppType: 'Casual Worker' })" class="border border-teal-700 bg-white/90 px-5 py-3 text-xs sm:text-sm font-semibold text-teal-900 hover:bg-white">
                 Casual Work Listings
@@ -968,7 +845,6 @@
           </div>
         </section>
 
-        <!-- SPECIALIST ROLES -->
         <section class="border-b border-border py-12">
           <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6">
             <div>
@@ -987,19 +863,19 @@
           </div>
         </section>
 
-        <!-- FEATURED / ADVERTISED OPPORTUNITIES -->
         <section class="py-12">
           <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6">
             <div class="flex items-end justify-between">
               <div>
-                <p class="font-mono text-xs uppercase text-teal-800 font-semibold">Admin Advertised Opportunities</p>
-                <h2 class="mt-1 font-display text-2xl font-bold text-ink">Featured Jobs & Casual Listings</h2>
+                <p class="font-mono text-xs uppercase text-teal-800 font-semibold">Admin Posted Vacancies</p>
+                <h2 class="mt-1 font-display text-2xl font-bold text-ink">Featured Openings</h2>
               </div>
               <button onclick="navigate('network')" class="text-sm font-semibold text-teal-800 hover:underline">See all &rarr;</button>
             </div>
-            <div class="grid grid-cols-1 gap-5 md:grid-cols-3">
-              ${featuredAds.map((o) => renderOpportunityCard(o, false)).join('')}
-            </div>
+            ${featuredAds.length === 0
+              ? `<div class="border border-border bg-surface p-8 text-sm text-muted">No featured vacancies posted yet. New vacancies appear here once posted by the Admin.</div>`
+              : `<div class="grid grid-cols-1 gap-5 md:grid-cols-3">${featuredAds.map((o) => renderOpportunityCard(o, false)).join('')}</div>`
+            }
           </div>
         </section>
       `;
@@ -1011,6 +887,8 @@
       const defaultRole = state.user?.user_metadata?.role_trade || opp.role_trade;
       const defaultCountry = state.user?.user_metadata?.country_name || state.region.name;
       const defaultEmail = state.user?.email || '';
+      const clickCount = Number(opp.click_count || 0);
+      const appCount = state.applications.filter((a) => a.opportunity_id === opp.id).length;
 
       return `
         <div class="flex flex-col border border-border bg-surface p-5 space-y-3">
@@ -1018,23 +896,36 @@
             <span class="bg-teal-800 px-2.5 py-0.5 font-mono text-white">${opp.role_trade}</span>
             <span class="border border-border bg-canvas px-2 py-0.5 font-mono text-ink">${opp.country_name}</span>
           </div>
+
           ${opp.is_featured_ad
             ? `<div class="inline-block w-fit border border-amber-300 bg-amber-50 px-2 py-0.5 font-mono text-[10px] text-amber-900">ADVERTISED / FEATURED</div>`
-            : `<div class="inline-block w-fit border border-border bg-canvas px-2 py-0.5 font-mono text-[10px] text-muted">${opp.category_type.toUpperCase()}</div>`
+            : `<div class="inline-block w-fit border border-border bg-canvas px-2 py-0.5 font-mono text-[10px] text-muted">${(opp.category_type || 'VACANCY').toUpperCase()}</div>`
           }
+
           <h3 class="text-base font-semibold text-ink">${opp.title}</h3>
-          <p class="font-mono text-xs text-teal-800">Location: ${opp.location_detail}</p>
+          <div class="space-y-0.5 font-mono text-xs text-teal-900">
+            <p>Country: ${opp.country_name}</p>
+            <p>Location: ${opp.location_detail || '-'}</p>
+            <p>Site Location: ${opp.site_location || '-'}</p>
+          </div>
           <p class="text-sm text-muted">${opp.description}</p>
+
+          ${showAdminActions ? `
+            <div class="border border-border bg-canvas px-3 py-2 font-mono text-xs text-ink flex items-center justify-between">
+              <span>APPLICANTS CLICKED / APPLIED:</span>
+              <span class="font-bold text-teal-900">${clickCount} click(s) · ${appCount} submitted</span>
+            </div>
+          ` : ''}
 
           ${!showAdminActions ? `
             <div class="pt-2">
-              <button onclick="toggleApplyForm('${opp.id}')" class="w-full bg-teal-800 py-2 text-xs font-semibold uppercase tracking-wider text-white hover:bg-teal-900">
-                ${isApplyingThis ? 'Close Application Form' : 'Apply for This Opportunity'}
+              <button onclick="recordOpportunityClickAndToggleForm('${opp.id}')" class="w-full bg-teal-800 py-2 text-xs font-semibold uppercase tracking-wider text-white hover:bg-teal-900">
+                ${isApplyingThis ? 'Close Application Form' : 'Apply for This Vacancy'}
               </button>
             </div>
             ${isApplyingThis ? `
               <form onsubmit="submitJobApplication(event, '${opp.id}')" class="mt-2 border-t border-border pt-3 space-y-2.5 text-xs">
-                <p class="font-mono text-[11px] text-teal-800">SUBMIT DETAILS FOR ADMIN LINKING</p>
+                <p class="font-mono text-[11px] text-teal-800">SUBMIT YOUR CREDENTIALS TO ADMIN</p>
                 <input name="applicant_name" type="text" required value="${defaultName}" placeholder="Full Name *"
                        class="w-full border border-border bg-canvas px-2.5 py-1.5 text-ink" />
                 <select name="applicant_profession" required class="w-full border border-border bg-canvas px-2.5 py-1.5 text-ink">
@@ -1042,11 +933,11 @@
                 </select>
                 <input name="applicant_country" type="text" required value="${defaultCountry}" placeholder="Your Country *"
                        class="w-full border border-border bg-canvas px-2.5 py-1.5 text-ink" />
-                <input name="whatsapp_number" type="text" required placeholder="WhatsApp Number (with country code) *"
+                <input name="whatsapp_number" type="text" required placeholder="Phone / WhatsApp Number *"
                        class="w-full border border-border bg-canvas px-2.5 py-1.5 text-ink" />
                 <input name="applicant_email" type="email" required value="${defaultEmail}" placeholder="Email Address *"
                        class="w-full border border-border bg-canvas px-2.5 py-1.5 text-ink" />
-                <textarea name="notes" rows="2" placeholder="Experience, availability, or short note..."
+                <textarea name="notes" rows="2" placeholder="Experience, certificates available, or notes..."
                           class="w-full border border-border bg-canvas px-2.5 py-1.5 text-ink"></textarea>
                 <button type="submit" class="w-full bg-accent py-2 font-semibold text-white">Send Application to Admin</button>
               </form>
@@ -1056,11 +947,14 @@
           <div class="mt-auto pt-3 border-t border-border flex flex-wrap items-center justify-between gap-2 text-xs">
             <span class="font-mono text-muted">${opp.contact_info || 'Managed by Planora Admin'}</span>
             ${showAdminActions && isAdminUser() ? `
-              <div class="flex items-center gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="startEditOpportunity('${opp.id}')" class="border border-teal-800 bg-canvas px-2.5 py-1 font-mono text-[11px] font-semibold text-teal-900 hover:bg-white">
+                  Edit
+                </button>
                 <button onclick="toggleFeatureAd('${opp.id}')" class="border border-border px-2.5 py-1 font-mono text-[11px] text-ink hover:bg-canvas">
                   ${opp.is_featured_ad ? 'Unadvertise' : 'Advertise'}
                 </button>
-                <button onclick="deleteOpportunity('${opp.id}')" class="border border-amber-300 bg-amber-50 px-2.5 py-1 font-mono text-[11px] text-amber-900">
+                <button onclick="deleteOpportunity('${opp.id}')" class="border border-amber-400 bg-amber-50 px-2.5 py-1 font-mono text-[11px] font-semibold text-amber-950">
                   Delete
                 </button>
               </div>
@@ -1070,8 +964,47 @@
       `;
     }
 
-    function toggleApplyForm(oppId) {
-      state.applyingOppId = state.applyingOppId === oppId ? null : oppId;
+    async function recordOpportunityClickAndToggleForm(oppId) {
+      const opening = state.applyingOppId !== oppId;
+      state.applyingOppId = opening ? oppId : null;
+
+      if (opening) {
+        const opp = state.opportunities.find((o) => o.id === oppId);
+        if (opp) {
+          opp.click_count = Number(opp.click_count || 0) + 1;
+          localStorage.setItem('planora_opportunities', JSON.stringify(state.opportunities));
+          if (sb && state.user) {
+            try {
+              await sb.from('opportunities').update({ click_count: opp.click_count }).eq('id', oppId);
+            } catch (e) {}
+          }
+        }
+      }
+      render();
+    }
+
+    function startEditOpportunity(oppId) {
+      if (!isAdminUser()) return;
+      const opp = state.opportunities.find((o) => o.id === oppId);
+      if (!opp) return;
+      state.editingOppId = opp.id;
+      render();
+      setTimeout(() => {
+        if (document.getElementById('opp-type')) document.getElementById('opp-type').value = opp.category_type || 'Professional Job';
+        if (document.getElementById('opp-role')) document.getElementById('opp-role').value = opp.role_trade || SPECIALIST_ROLES[0];
+        if (document.getElementById('opp-country')) document.getElementById('opp-country').value = opp.country_code || state.region.code;
+        if (document.getElementById('opp-location')) document.getElementById('opp-location').value = opp.location_detail || '';
+        if (document.getElementById('opp-site-location')) document.getElementById('opp-site-location').value = opp.site_location || '';
+        if (document.getElementById('opp-title')) document.getElementById('opp-title').value = opp.title || '';
+        if (document.getElementById('opp-contact')) document.getElementById('opp-contact').value = opp.contact_info || 'Reviewed & Linked by Planora Admin';
+        if (document.getElementById('opp-desc')) document.getElementById('opp-desc').value = opp.description || '';
+        if (document.getElementById('opp-featured')) document.getElementById('opp-featured').checked = Boolean(opp.is_featured_ad);
+        document.getElementById('admin-vacancy-form-section')?.scrollIntoView({ behavior: 'smooth' });
+      }, 50);
+    }
+
+    function resetVacancyForm() {
+      state.editingOppId = null;
       render();
     }
 
@@ -1089,6 +1022,7 @@
         role_trade: opp.role_trade,
         country_name: opp.country_name,
         location_detail: opp.location_detail,
+        site_location: opp.site_location || '',
         applicant_name: String(fd.get('applicant_name') || '').trim(),
         applicant_profession: String(fd.get('applicant_profession') || '').trim(),
         applicant_country: String(fd.get('applicant_country') || '').trim(),
@@ -1108,7 +1042,7 @@
         } catch (err) {}
       }
 
-      alert('Application submitted! The Admin will review your details and WhatsApp/email contact.');
+      alert('Application submitted! The Admin can now view your details and reach out via email.');
       render();
     }
 
@@ -1129,6 +1063,7 @@
     async function deleteOpportunity(oppId) {
       if (!isAdminUser()) return;
       state.opportunities = state.opportunities.filter((o) => o.id !== oppId);
+      if (state.editingOppId === oppId) state.editingOppId = null;
       localStorage.setItem('planora_opportunities', JSON.stringify(state.opportunities));
       if (sb && state.user) {
         try {
@@ -1145,7 +1080,10 @@
         const matchRole = f.role === 'ALL' || o.role_trade === f.role;
         const matchType = f.type === 'ALL' || o.category_type === f.type;
         const locQuery = (f.location || '').trim().toLowerCase();
-        const matchLoc = !locQuery || (o.location_detail || '').toLowerCase().includes(locQuery) || (o.title || '').toLowerCase().includes(locQuery);
+        const matchLoc = !locQuery
+          || (o.location_detail || '').toLowerCase().includes(locQuery)
+          || (o.site_location || '').toLowerCase().includes(locQuery)
+          || (o.title || '').toLowerCase().includes(locQuery);
         return matchCountry && matchRole && matchType && matchLoc;
       });
 
@@ -1156,9 +1094,9 @@
       return `
         <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 space-y-8">
           <div class="border-b border-border pb-6">
-            <p class="font-mono text-xs uppercase text-teal-800 font-semibold">Country, Profession & Location Directory</p>
+            <p class="font-mono text-xs uppercase text-teal-800 font-semibold">Country, Location & Site Directory</p>
             <h1 class="mt-1 font-display text-3xl font-bold text-ink">Jobs & Casual Workers Network</h1>
-            <p class="mt-2 text-sm text-muted">Browse listings by country, profession, or location and submit your application. Only the Admin posts or advertises listings—if you have an opportunity to share, please contact the Admin.</p>
+            <p class="mt-2 text-sm text-muted">Browse active vacancies posted by the Admin by country, profession, location, or site location and apply directly.</p>
           </div>
 
           <div class="grid grid-cols-1 gap-3 border border-border bg-surface p-4 sm:grid-cols-2 lg:grid-cols-5">
@@ -1185,8 +1123,8 @@
               </select>
             </div>
             <div>
-              <label class="block font-mono text-[11px] text-muted mb-1">LOCATION / KEYWORD</label>
-              <input type="text" value="${f.location}" placeholder="e.g. Douala, Kitale, Lagos"
+              <label class="block font-mono text-[11px] text-muted mb-1">LOCATION / SITE</label>
+              <input type="text" value="${f.location}" placeholder="Town or site location..."
                      oninput="state.oppFilters.location=this.value; render()"
                      class="w-full border border-border bg-canvas px-2.5 py-2 text-xs text-ink" />
             </div>
@@ -1199,19 +1137,19 @@
           </div>
 
           ${filtered.length === 0
-            ? `<div class="border border-border bg-surface p-10 text-center text-sm text-muted">No matching jobs or casual workers found for this filter.</div>`
+            ? `<div class="border border-border bg-surface p-10 text-center text-sm text-muted">No vacancies available right now for this view.</div>`
             : `<div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">${filtered.map((o) => renderOpportunityCard(o, false)).join('')}</div>`
           }
 
           <div class="border border-border bg-surface p-5 text-xs text-muted">
-            <strong>Have a job or casual work opportunity to share?</strong> Regular members do not post directly on the public board—please contact the Planora Admin to review and publish it.
+            <strong>Have a job or casual work opportunity to share?</strong> Only the Admin posts vacancies on this board — contact the Admin to submit an opportunity.
           </div>
         </div>
       `;
     }
 
     // =========================================================================
-    // 9. ADMIN CONSOLE (CLASSES/LESSONS/PLANS, JOB POSTING & APPLICANT LINKING)
+    // ADMIN CONSOLE
     // =========================================================================
     function renderAdminView() {
       if (!isAdminUser()) return renderHomeView();
@@ -1220,6 +1158,7 @@
       const activeMembersList = state.members.filter((m) => isMemberActive(m.last_active_at));
       const activeCount = activeMembersList.length;
       const totalLessons = getTotalLessonsCount();
+      const totalClicks = state.opportunities.reduce((sum, o) => sum + Number(o.click_count || 0), 0);
 
       const roleCounts = SPECIALIST_ROLES.map((role) => ({
         role,
@@ -1240,88 +1179,131 @@
             <div>
               <p class="font-mono text-xs uppercase text-teal-800 font-semibold">Admin Control Panel · ${state.user.email}</p>
               <h1 class="mt-1 font-display text-3xl font-bold text-ink">Admin Dashboard</h1>
-              <p class="mt-1 text-sm text-muted">Role 1: Classes, Tutorials, Videos & Plans · Role 2: Post & Advertise Jobs/Casuals · Role 3: Link Applicants.</p>
+              <p class="mt-1 text-sm text-muted">Post/edit/delete vacancies with Profession + Country + Location + Site Location, track clicks, review applicants & email them, and view all registered members.</p>
             </div>
-            <button onclick="recordCurrentMemberActivity().then(() => render())" class="border border-border bg-surface px-4 py-2 font-mono text-xs text-ink hover:border-ink">
-              REFRESH LIVE STATS
+            <button onclick="syncAuthAndData().then(() => render())" class="border border-border bg-surface px-4 py-2 font-mono text-xs text-ink hover:border-ink">
+              REFRESH ALL DATA
             </button>
           </div>
 
           <!-- TOP KPI CARDS -->
           <div class="grid grid-cols-1 gap-4 sm:grid-cols-4">
             <div class="border border-border bg-surface p-6">
-              <p class="font-mono text-xs uppercase text-muted">Total Signed Up</p>
+              <p class="font-mono text-xs uppercase text-muted">Total Registered</p>
               <p class="mt-2 text-3xl font-semibold text-ink">${totalSignedUp}</p>
-              <p class="mt-1 text-xs text-muted">Registered member accounts</p>
+              <p class="mt-1 text-xs text-muted">${activeCount} active in last 5 mins</p>
             </div>
             <div class="border border-border bg-surface p-6">
-              <p class="font-mono text-xs uppercase text-teal-800">Active on Website</p>
-              <p class="mt-2 text-3xl font-semibold text-ink">${activeCount}</p>
-              <p class="mt-1 text-xs text-muted">Active in the last 5 minutes</p>
+              <p class="font-mono text-xs uppercase text-teal-800">Active Vacancies</p>
+              <p class="mt-2 text-3xl font-semibold text-ink">${state.opportunities.length}</p>
+              <p class="mt-1 text-xs text-muted">${totalClicks} total apply click(s)</p>
+            </div>
+            <div class="border border-border bg-surface p-6">
+              <p class="font-mono text-xs uppercase text-muted">Applicants</p>
+              <p class="mt-2 text-3xl font-semibold text-ink">${state.applications.length}</p>
+              <p class="mt-1 text-xs text-muted">Ready to email & link</p>
             </div>
             <div class="border border-border bg-surface p-6">
               <p class="font-mono text-xs uppercase text-muted">Total Lessons</p>
               <p class="mt-2 text-3xl font-semibold text-ink">${totalLessons}</p>
               <p class="mt-1 text-xs text-muted">Across ${state.courses.length} class(es)</p>
             </div>
-            <div class="border border-border bg-surface p-6">
-              <p class="font-mono text-xs uppercase text-muted">Job Applications</p>
-              <p class="mt-2 text-3xl font-semibold text-ink">${state.applications.length}</p>
-              <p class="mt-1 text-xs text-muted">Ready for admin linking</p>
-            </div>
           </div>
 
-          <!-- ROLE 3: APPLICANT LINKING & CONTACT DETAILS -->
+          <!-- APPLICANTS & DIRECT EMAIL (FOR CERTIFICATES / RECOMMENDATIONS) -->
           <div class="border border-border bg-surface p-6 space-y-4">
             <div>
-              <p class="font-mono text-xs uppercase text-teal-800 font-semibold">Admin Role 3 · Applicant Linking</p>
-              <h2 class="text-xl font-semibold text-ink">Applicants & Contact Details (WhatsApp + Email)</h2>
-              <p class="text-xs text-muted mt-1">Review candidates who clicked a job or casual listing and mark qualified applicants as Linked / Shortlisted.</p>
+              <p class="font-mono text-xs uppercase text-teal-800 font-semibold">Applicants & Credentials</p>
+              <h2 class="text-xl font-semibold text-ink">Applicants Who Applied on the Website</h2>
+              <p class="text-xs text-muted mt-1">View applicant credentials, phone/WhatsApp, and email, then click <strong>Email Applicant</strong> to request certificates or recommendations.</p>
             </div>
 
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr class="border-b border-border font-mono text-muted">
-                    <th class="py-2.5 pr-4">APPLICANT</th>
-                    <th class="py-2.5 pr-4">JOB & LOCATION</th>
+                    <th class="py-2.5 pr-4">APPLICANT & NOTES</th>
+                    <th class="py-2.5 pr-4">VACANCY & LOCATIONS</th>
                     <th class="py-2.5 pr-4">PROFESSION & COUNTRY</th>
-                    <th class="py-2.5 pr-4">WHATSAPP & EMAIL</th>
+                    <th class="py-2.5 pr-4">PHONE & EMAIL</th>
                     <th class="py-2.5 pr-4">STATUS</th>
-                    <th class="py-2.5">ACTION</th>
+                    <th class="py-2.5">ACTIONS</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-border">
                   ${state.applications.length === 0
-                    ? `<tr><td colspan="6" class="py-6 text-center text-muted">No job applications submitted yet.</td></tr>`
-                    : state.applications.map((a) => `
-                        <tr>
-                          <td class="py-3 pr-4 font-medium text-ink">${a.applicant_name}<br/><span class="text-muted">${a.notes || ''}</span></td>
-                          <td class="py-3 pr-4 text-ink">${a.opportunity_title}<br/><span class="font-mono text-teal-800">${a.location_detail}, ${a.country_name}</span></td>
-                          <td class="py-3 pr-4 text-muted">${a.applicant_profession} · ${a.applicant_country}</td>
-                          <td class="py-3 pr-4 font-mono text-ink">WA: ${a.whatsapp_number}<br/>${a.applicant_email}</td>
-                          <td class="py-3 pr-4 font-mono text-[11px] font-semibold ${a.status === 'Linked / Qualified' ? 'text-emerald-700' : 'text-amber-800'}">${a.status}</td>
-                          <td class="py-3">
-                            <button onclick="toggleApplicationStatus('${a.id}')" class="border border-teal-800 px-2.5 py-1 font-mono text-[11px] text-teal-900 hover:bg-canvas">
-                              ${a.status === 'Linked / Qualified' ? 'Mark Pending' : 'Link Applicant'}
-                            </button>
-                          </td>
-                        </tr>
-                      `).join('')
+                    ? `<tr><td colspan="6" class="py-6 text-center text-muted">No applications submitted yet.</td></tr>`
+                    : state.applications.map((a) => {
+                        const subject = encodeURIComponent(`Planora Application Follow-up: ${a.opportunity_title}`);
+                        const body = encodeURIComponent(
+                          `Hello ${a.applicant_name},\n\nThank you for applying for "${a.opportunity_title}" (${a.location_detail}${a.site_location ? ' / ' + a.site_location : ''}, ${a.country_name}).\n\nPlease reply with your relevant certificates, recommendation letter, or supporting documents for review.\n\nBest regards,\nPlanora Admin`
+                        );
+                        return `
+                          <tr>
+                            <td class="py-3 pr-4 font-medium text-ink">${a.applicant_name}<br/><span class="text-muted">${a.notes || 'No extra note'}</span></td>
+                            <td class="py-3 pr-4 text-ink">
+                              ${a.opportunity_title}<br/>
+                              <span class="font-mono text-teal-900">${a.country_name} · ${a.location_detail || '-'} · Site: ${a.site_location || '-'}</span>
+                            </td>
+                            <td class="py-3 pr-4 text-muted">${a.applicant_profession} · ${a.applicant_country}</td>
+                            <td class="py-3 pr-4 font-mono text-ink">Phone/WA: ${a.whatsapp_number}<br/>${a.applicant_email}</td>
+                            <td class="py-3 pr-4 font-mono text-[11px] font-semibold ${a.status === 'Linked / Qualified' ? 'text-emerald-700' : 'text-amber-800'}">${a.status}</td>
+                            <td class="py-3 space-y-1.5">
+                              <a href="mailto:${encodeURIComponent(a.applicant_email)}?subject=${subject}&body=${body}"
+                                 class="inline-block bg-teal-800 px-2.5 py-1 font-mono text-[11px] font-semibold text-white hover:bg-teal-900">
+                                Email Applicant
+                              </a><br/>
+                              <button onclick="toggleApplicationStatus('${a.id}')" class="border border-teal-800 px-2.5 py-1 font-mono text-[11px] text-teal-900 hover:bg-canvas">
+                                ${a.status === 'Linked / Qualified' ? 'Mark Pending' : 'Link Applicant'}
+                              </button>
+                            </td>
+                          </tr>
+                        `;
+                      }).join('')
                   }
                 </tbody>
               </table>
             </div>
           </div>
 
-          <!-- ROLE 2: ADMIN JOB & CASUAL WORKER POSTING INTERFACE -->
-          <div class="border border-border bg-surface p-6 space-y-6">
-            <div>
-              <p class="font-mono text-xs uppercase text-teal-800 font-semibold">Admin Role 2 · Post & Advertise Opportunities</p>
-              <h2 class="text-xl font-semibold text-ink">Post Job or Casual Opportunity by Country, Location & Role</h2>
+          <!-- POST / EDIT / DELETE VACANCY WITH PROFESSION + 3 LOCATIONS -->
+          <div id="admin-vacancy-form-section" class="border border-border bg-surface p-6 space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p class="font-mono text-xs uppercase text-teal-800 font-semibold">Vacancy Manager (+ Post · Edit · Delete)</p>
+                <h2 class="text-xl font-semibold text-ink">${state.editingOppId ? 'Edit Vacancy' : '+ Post New Vacancy'}</h2>
+              </div>
+              ${state.editingOppId ? `
+                <button type="button" onclick="resetVacancyForm()" class="border border-border bg-canvas px-3 py-1.5 font-mono text-xs text-ink">
+                  + Cancel Edit & Post New
+                </button>
+              ` : ''}
             </div>
 
-            <form onsubmit="handleAddOpportunity(event)" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <form onsubmit="handleSaveOpportunity(event)" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div>
+                <label class="block text-xs font-medium text-ink mb-1">1. Profession / Trade *</label>
+                <select id="opp-role" required class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink">
+                  ${SPECIALIST_ROLES.map((r) => `<option value="${r}">${r}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-ink mb-1">2. Country *</label>
+                <select id="opp-country" required class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink">
+                  ${postCountryOpts}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-ink mb-1">3. Location (Town / City / Region) *</label>
+                <input id="opp-location" type="text" required placeholder="e.g. Kitale / Douala"
+                       class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-ink mb-1">4. Site Location (Exact Work Site) *</label>
+                <input id="opp-site-location" type="text" required placeholder="e.g. Plot 14 Industrial Site"
+                       class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink" />
+              </div>
+
               <div>
                 <label class="block text-xs font-medium text-ink mb-1">Listing Type *</label>
                 <select id="opp-type" required class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink">
@@ -1329,26 +1311,9 @@
                   <option value="Casual Worker">Casual Worker</option>
                 </select>
               </div>
-              <div>
-                <label class="block text-xs font-medium text-ink mb-1">Target Role / Trade *</label>
-                <select id="opp-role" required class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink">
-                  ${SPECIALIST_ROLES.map((r) => `<option value="${r}">${r}</option>`).join('')}
-                </select>
-              </div>
-              <div>
-                <label class="block text-xs font-medium text-ink mb-1">Country *</label>
-                <select id="opp-country" required class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink">
-                  ${postCountryOpts}
-                </select>
-              </div>
-              <div>
-                <label class="block text-xs font-medium text-ink mb-1">Job / Listing Title *</label>
-                <input id="opp-title" type="text" required placeholder="e.g. Quantity Surveyor Needed"
-                       class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink" />
-              </div>
-              <div>
-                <label class="block text-xs font-medium text-ink mb-1">Exact Location / Town *</label>
-                <input id="opp-location" type="text" required placeholder="e.g. Douala, Kitale, Lagos"
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-medium text-ink mb-1">Vacancy Title *</label>
+                <input id="opp-title" type="text" required placeholder="e.g. Site Civil Engineer Needed"
                        class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink" />
               </div>
               <div>
@@ -1356,35 +1321,38 @@
                 <input id="opp-contact" type="text" required value="Reviewed & Linked by Planora Admin"
                        class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink" />
               </div>
-              <div class="sm:col-span-2 lg:col-span-3">
-                <label class="block text-xs font-medium text-ink mb-1">Job / Work Details *</label>
-                <textarea id="opp-desc" rows="2" required placeholder="Scope of work, qualifications, duration, or pay terms..."
+
+              <div class="sm:col-span-2 lg:col-span-4">
+                <label class="block text-xs font-medium text-ink mb-1">Vacancy Details *</label>
+                <textarea id="opp-desc" rows="2" required placeholder="Requirements, responsibilities, duration, or pay terms..."
                           class="w-full border border-border bg-canvas px-3 py-2 text-sm text-ink"></textarea>
               </div>
-              <div class="sm:col-span-2 lg:col-span-3 flex flex-wrap items-center justify-between gap-4">
+
+              <div class="sm:col-span-2 lg:col-span-4 flex flex-wrap items-center justify-between gap-4">
                 <label class="flex items-center gap-2 text-xs text-ink">
                   <input id="opp-featured" type="checkbox" checked class="border-border" />
-                  <span>Advertise / Feature this listing on Home & Network pages</span>
+                  <span>Feature / Advertise this vacancy on Home & Network</span>
                 </label>
                 <button type="submit" class="bg-teal-800 px-6 py-2.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-teal-900">
-                  Post Opportunity
+                  ${state.editingOppId ? 'Save Changes' : '+ Publish Vacancy'}
                 </button>
               </div>
             </form>
 
             <div class="pt-4 border-t border-border space-y-4">
-              <h3 class="text-base font-semibold text-ink">Posted Listings (${state.opportunities.length})</h3>
-              <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-                ${state.opportunities.map((o) => renderOpportunityCard(o, true)).join('')}
-              </div>
+              <h3 class="text-base font-semibold text-ink">Active Vacancies (${state.opportunities.length}) — Edit or Delete Taken Opportunities</h3>
+              ${state.opportunities.length === 0
+                ? `<div class="border border-border bg-canvas p-8 text-center text-sm text-muted">No vacancies currently active. Use the form above to post a vacancy.</div>`
+                : `<div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">${state.opportunities.map((o) => renderOpportunityCard(o, true)).join('')}</div>`
+              }
             </div>
           </div>
 
-          <!-- ROLE 1: ADMIN LESSONS, CLASSES, TUTORIALS, VIDEOS & PLANS -->
+          <!-- PUBLISH CLASS / LESSON -->
           <div class="border border-border bg-surface p-6 space-y-6">
             <div>
-              <p class="font-mono text-xs uppercase text-teal-800 font-semibold">Admin Role 1 · Classes, Lessons, Tutorials, Videos & Plans</p>
-              <h2 class="text-xl font-semibold text-ink">Publish New Class / Lesson / Video / Plan</h2>
+              <p class="font-mono text-xs uppercase text-teal-800 font-semibold">Classes, Lessons, Videos & Plans</p>
+              <h2 class="text-xl font-semibold text-ink">Publish New Class / Lesson</h2>
             </div>
 
             <form onsubmit="handleAdminAddClassLesson(event)" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -1420,13 +1388,13 @@
               </div>
               <div class="sm:col-span-2 lg:col-span-3 flex justify-end">
                 <button type="submit" class="bg-teal-800 px-6 py-2.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-teal-900">
-                  Publish Class & Lesson
+                  + Publish Class & Lesson
                 </button>
               </div>
             </form>
           </div>
 
-          <!-- ROLE BREAKDOWN & REGISTERED MEMBERS -->
+          <!-- ALL REGISTERED USERS -->
           <div class="space-y-4">
             <div>
               <p class="font-mono text-xs uppercase text-teal-800 font-semibold">Registered Roles Breakdown</p>
@@ -1446,7 +1414,7 @@
           <div class="border border-border bg-surface p-6 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 class="text-lg font-semibold text-ink">Registered Members & Assigned Roles</h2>
+                <h2 class="text-lg font-semibold text-ink">All Registered Members (${totalSignedUp})</h2>
                 <p class="text-xs text-muted">Showing ${visibleMembers.length} member(s) for filter: <strong>${state.adminRoleFilter}</strong></p>
               </div>
               <select onchange="state.adminRoleFilter=this.value; render()" class="border border-border bg-canvas px-3 py-1.5 text-xs text-ink">
@@ -1479,7 +1447,7 @@
                             <td class="py-3 pr-4 font-mono text-muted">${m.email}</td>
                             <td class="py-3">
                               <span class="font-mono text-[11px] ${online ? 'text-emerald-700 font-semibold' : 'text-muted'}">
-                                ${online ? '● ACTIVE' : '○ OFFLINE'}
+                                ${online ? '● ACTIVE' : '○ REGISTERED'}
                               </span>
                             </td>
                           </tr>
@@ -1553,47 +1521,99 @@
       render();
     }
 
-    async function handleAddOpportunity(e) {
+    async function handleSaveOpportunity(e) {
       e.preventDefault();
       if (!isAdminUser()) return;
 
       const cCode = document.getElementById('opp-country').value;
       const countryObj = ALL_COUNTRIES.find((c) => c.code === cCode) || state.region;
-      const newOpp = {
-        id: 'opp-' + Date.now(),
-        poster_name: state.user?.user_metadata?.full_name || state.user?.email || 'Admin',
-        category_type: document.getElementById('opp-type').value,
-        role_trade: document.getElementById('opp-role').value,
-        title: document.getElementById('opp-title').value.trim(),
-        country_code: countryObj.code,
-        country_name: countryObj.name,
-        location_detail: document.getElementById('opp-location').value.trim(),
-        contact_info: document.getElementById('opp-contact').value.trim(),
-        description: document.getElementById('opp-desc').value.trim(),
-        is_featured_ad: document.getElementById('opp-featured').checked,
-        is_approved: true
-      };
+      const categoryType = document.getElementById('opp-type').value;
+      const roleTrade = document.getElementById('opp-role').value;
+      const title = document.getElementById('opp-title').value.trim();
+      const locationDetail = document.getElementById('opp-location').value.trim();
+      const siteLocation = document.getElementById('opp-site-location').value.trim();
+      const contactInfo = document.getElementById('opp-contact').value.trim();
+      const description = document.getElementById('opp-desc').value.trim();
+      const isFeaturedAd = document.getElementById('opp-featured').checked;
 
-      state.opportunities.unshift(newOpp);
-      localStorage.setItem('planora_opportunities', JSON.stringify(state.opportunities));
+      if (state.editingOppId) {
+        const idx = state.opportunities.findIndex((o) => o.id === state.editingOppId);
+        if (idx >= 0) {
+          const existing = state.opportunities[idx];
+          const updated = {
+            ...existing,
+            category_type: categoryType,
+            role_trade: roleTrade,
+            title,
+            country_code: countryObj.code,
+            country_name: countryObj.name,
+            location_detail: locationDetail,
+            site_location: siteLocation,
+            contact_info: contactInfo,
+            description,
+            is_featured_ad: isFeaturedAd
+          };
+          state.opportunities[idx] = updated;
+          localStorage.setItem('planora_opportunities', JSON.stringify(state.opportunities));
+          if (sb && state.user) {
+            try {
+              await sb.from('opportunities').update({
+                category_type: updated.category_type,
+                role_trade: updated.role_trade,
+                title: updated.title,
+                country_code: updated.country_code,
+                country_name: updated.country_name,
+                location_detail: updated.location_detail,
+                site_location: updated.site_location,
+                contact_info: updated.contact_info,
+                description: updated.description,
+                is_featured_ad: updated.is_featured_ad
+              }).eq('id', updated.id);
+            } catch (err) {}
+          }
+        }
+        state.editingOppId = null;
+      } else {
+        const newOpp = {
+          id: 'opp-' + Date.now(),
+          poster_name: state.user?.user_metadata?.full_name || state.user?.email || 'Admin',
+          category_type: categoryType,
+          role_trade: roleTrade,
+          title,
+          country_code: countryObj.code,
+          country_name: countryObj.name,
+          location_detail: locationDetail,
+          site_location: siteLocation,
+          contact_info: contactInfo,
+          description,
+          click_count: 0,
+          is_featured_ad: isFeaturedAd,
+          is_approved: true
+        };
 
-      if (sb && state.user) {
-        try {
-          await sb.from('opportunities').insert([{
-            posted_by: state.user.id,
-            poster_name: newOpp.poster_name,
-            category_type: newOpp.category_type,
-            role_trade: newOpp.role_trade,
-            title: newOpp.title,
-            country_code: newOpp.country_code,
-            country_name: newOpp.country_name,
-            location_detail: newOpp.location_detail,
-            contact_info: newOpp.contact_info,
-            description: newOpp.description,
-            is_featured_ad: newOpp.is_featured_ad,
-            is_approved: true
-          }]);
-        } catch (err) {}
+        state.opportunities.unshift(newOpp);
+        localStorage.setItem('planora_opportunities', JSON.stringify(state.opportunities));
+
+        if (sb && state.user) {
+          try {
+            await sb.from('opportunities').insert([{
+              posted_by: state.user.id,
+              poster_name: newOpp.poster_name,
+              category_type: newOpp.category_type,
+              role_trade: newOpp.role_trade,
+              title: newOpp.title,
+              country_code: newOpp.country_code,
+              country_name: newOpp.country_name,
+              location_detail: newOpp.location_detail,
+              site_location: newOpp.site_location,
+              contact_info: newOpp.contact_info,
+              description: newOpp.description,
+              click_count: 0,
+              is_featured_ad: newOpp.is_featured_ad,
+              is_approved: true
+            }]);
+          } catch (err) {}
+        }
       }
 
       e.target.reset();
@@ -1601,7 +1621,7 @@
     }
 
     // =========================================================================
-    // 10. AUTHENTICATION, SIGN UP PER ACCOUNT & PASSWORD RESET
+    // AUTH & REGISTRATION
     // =========================================================================
     function renderAuthView() {
       const tab = state.authTab;
@@ -1829,7 +1849,7 @@
         return;
       }
 
-      const pendingMember = {
+      const memberRecord = {
         id: data?.user?.id || ('pending-' + Date.now()),
         full_name,
         username,
@@ -1840,9 +1860,13 @@
         last_active_at: null
       };
       const idx = state.members.findIndex((m) => m.email === email);
-      if (idx >= 0) state.members[idx] = { ...state.members[idx], ...pendingMember };
-      else state.members.unshift(pendingMember);
+      if (idx >= 0) state.members[idx] = { ...state.members[idx], ...memberRecord };
+      else state.members.unshift(memberRecord);
       localStorage.setItem('planora_members_registry', JSON.stringify(state.members));
+
+      try {
+        await sb.from('member_directory').upsert(memberRecord, { onConflict: 'email' });
+      } catch (err) {}
 
       if (data?.session) await sb.auth.signOut();
 
@@ -1953,7 +1977,7 @@
     }
 
     // =========================================================================
-    // 11. ARCHICAD COURSES, LESSON PLAYER, ABOUT & CONTACT
+    // COURSES, LESSON PLAYER, ABOUT & CONTACT
     // =========================================================================
     function renderCoursesView() {
       const filtered = state.courses.filter((c) => {
